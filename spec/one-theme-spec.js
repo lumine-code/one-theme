@@ -28,10 +28,10 @@ function resolvedColor(value) {
   return color;
 }
 
-function colorOfToken(classNames) {
+function colorOfToken(classNames, parent = document.body) {
   const token = document.createElement("span");
   token.className = classNames.join(" ");
-  document.body.appendChild(token);
+  parent.appendChild(token);
   const color = getComputedStyle(token).color;
   token.remove();
   return color;
@@ -534,6 +534,29 @@ describe("one-theme", () => {
     const nightAccent = colorOf("--hue-3");
     for (const classNames of SYMBOLIC_TOKENS) {
       expect(colorOfToken(classNames)).toBe(nightAccent);
+    }
+  });
+
+  it("uses the shared operator and punctuation colors in TypeScript", async () => {
+    await lumine.packages.activatePackage("one-theme");
+    const language = document.createElement("span");
+    document.body.appendChild(language);
+    const operator = ["syntax--keyword", "syntax--operator"];
+    const arrow = ["syntax--punctuation", "syntax--function", "syntax--arrow"];
+
+    try {
+      for (const theme of ["one-day-syntax", "one-night-syntax"]) {
+        await lumine.packages.activatePackage(theme);
+        language.className = "syntax--source syntax--ts";
+        expect(colorOfToken(operator, language)).toBe(colorOf("--syntax-color-keyword"));
+        expect(colorOfToken(arrow, language)).toBe(colorOf("--mono-1"));
+
+        language.className = "syntax--source syntax--flow";
+        expect(colorOfToken(operator, language)).toBe(colorOf("--hue-1"));
+        await lumine.packages.deactivatePackage(theme);
+      }
+    } finally {
+      language.remove();
     }
   });
 

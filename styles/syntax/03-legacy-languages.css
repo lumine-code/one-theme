@@ -132,13 +132,7 @@
   }
 }
 
-/* --- syntax-legacy/typescript --- */
-
-.syntax--source.syntax--ts {
-  .syntax--keyword.syntax--operator {
-    color: var(--hue-1);
-  }
-}
+/* --- Flow operators --- */
 
 .syntax--source.syntax--flow {
   .syntax--keyword.syntax--operator {
