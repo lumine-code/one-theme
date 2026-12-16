@@ -21,7 +21,10 @@ describe("loading spinners", () => {
           const bounds = spinner.getBoundingClientRect().toJSON();
           expect(bounds.width).toBe(pixels);
           expect(bounds.height).toBe(pixels);
-          const animations = spinner.getAnimations({ subtree: true });
+          // The host also animates its initial visibility in core.
+          const animations = spinner
+            .getAnimations({ subtree: true })
+            .filter((animation) => animation.animationName === "spinner-animation");
           const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
           expect(animations.length).toBe(reducedMotion ? 0 : 2);
           expect(parseFloat(getComputedStyle(spinner, "::before").borderTopWidth)).toBeGreaterThan(
