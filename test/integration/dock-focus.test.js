@@ -1,6 +1,8 @@
+const { describe, it, beforeEach, afterEach } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
-const packageRoot = path.resolve(__dirname, "..");
+const packageRoot = path.resolve(__dirname, "../..");
 
 function resolvedColor(container, value) {
   const probe = document.createElement("span");
@@ -33,9 +35,8 @@ describe("One focused dock icon colors", () => {
   let bars;
 
   beforeEach(async () => {
-    jasmine.useRealClock();
     bars = [];
-    jasmine.attachToDOM(lumine.workspace.getElement());
+    attachToDOM(lumine.workspace.getElement());
     lumine.config.set("theme.accentSource", "theme");
     await lumine.packages.activatePackage(packageRoot);
   });
@@ -79,54 +80,48 @@ describe("One focused dock icon colors", () => {
 
         centerPane.activateItem(centerItem, { activatePane: true });
         centerItem.firstInput.focus();
-        expect(pane.getElement().matches(":focus-within")).withContext(location).toBeFalse();
-        expect(getComputedStyle(selected).color).withContext(location).toBe(neutralSelected);
-        expect(getComputedStyle(selected).color).withContext(location).not.toBe(accent);
-        expect(getComputedStyle(inactive).color).withContext(location).toBe(neutralInactive);
+        assert.equal(pane.getElement().matches(":focus-within"), false, location);
+        assert.equal(getComputedStyle(selected).color, neutralSelected, location);
+        assert.notEqual(getComputedStyle(selected).color, accent, location);
+        assert.equal(getComputedStyle(inactive).color, neutralInactive, location);
 
         item.firstInput.focus();
-        expect(pane.getElement().matches(":focus-within")).withContext(location).toBeTrue();
-        expect(getComputedStyle(selected).color).withContext(location).toBe(accent);
-        expect(getComputedStyle(inactive).color).withContext(location).toBe(neutralInactive);
-        expect(pane.getActiveItem()).withContext(location).toBe(item);
+        assert.equal(pane.getElement().matches(":focus-within"), true, location);
+        assert.equal(getComputedStyle(selected).color, accent, location);
+        assert.equal(getComputedStyle(inactive).color, neutralInactive, location);
+        assert.equal(pane.getActiveItem(), item, location);
 
         item.secondInput.focus();
-        expect(document.activeElement).withContext(location).toBe(item.secondInput);
-        expect(getComputedStyle(selected).color).withContext(location).toBe(accent);
+        assert.equal(document.activeElement, item.secondInput, location);
+        assert.equal(getComputedStyle(selected).color, accent, location);
 
         const selectedTab = selected.closest(".tab");
-        expect(getComputedStyle(selectedTab, "::before").display)
-          .withContext(location)
-          .not.toBe("none");
+        assert.notEqual(getComputedStyle(selectedTab, "::before").display, "none", location);
         const wasBlurred = document.body.classList.contains("is-blurred");
         document.body.classList.add("is-blurred");
         try {
-          expect(document.activeElement).withContext(location).toBe(item.secondInput);
-          expect(getComputedStyle(selected).color).withContext(location).toBe(neutralSelected);
-          expect(getComputedStyle(inactive).color).withContext(location).toBe(neutralInactive);
-          expect(getComputedStyle(selectedTab, "::before").display)
-            .withContext(location)
-            .toBe("none");
+          assert.equal(document.activeElement, item.secondInput, location);
+          assert.equal(getComputedStyle(selected).color, neutralSelected, location);
+          assert.equal(getComputedStyle(inactive).color, neutralInactive, location);
+          assert.equal(getComputedStyle(selectedTab, "::before").display, "none", location);
         } finally {
           document.body.classList.toggle("is-blurred", wasBlurred);
         }
-        expect(getComputedStyle(selected).color).withContext(location).toBe(accent);
-        expect(getComputedStyle(selectedTab, "::before").display)
-          .withContext(location)
-          .not.toBe("none");
+        assert.equal(getComputedStyle(selected).color, accent, location);
+        assert.notEqual(getComputedStyle(selectedTab, "::before").display, "none", location);
 
         centerItem.firstInput.focus();
-        expect(pane.getActiveItem()).withContext(location).toBe(item);
-        expect(getComputedStyle(selected).color).withContext(location).toBe(neutralSelected);
-        expect(getComputedStyle(inactive).color).withContext(location).toBe(neutralInactive);
+        assert.equal(pane.getActiveItem(), item, location);
+        assert.equal(getComputedStyle(selected).color, neutralSelected, location);
+        assert.equal(getComputedStyle(inactive).color, neutralInactive, location);
 
         bar.classList.remove("icons-only");
         const titleColor = getComputedStyle(selected).color;
-        expect(titleColor).withContext(location).toBe(neutralSelected);
+        assert.equal(titleColor, neutralSelected, location);
         item.firstInput.focus();
-        expect(getComputedStyle(selected).color).withContext(location).toBe(titleColor);
+        assert.equal(getComputedStyle(selected).color, titleColor, location);
         centerItem.firstInput.focus();
-        expect(getComputedStyle(selected).color).withContext(location).toBe(titleColor);
+        assert.equal(getComputedStyle(selected).color, titleColor, location);
       }
     });
   }

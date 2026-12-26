@@ -1,3 +1,5 @@
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
 function appearance(panel) {
   const frame = getComputedStyle(panel);
   const card = getComputedStyle(panel, "::before");
@@ -42,28 +44,27 @@ async function toggleKeepOpen(model, panel, command) {
 
   const card = getComputedStyle(panel, "::before");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    expect(transition).toBeUndefined();
-    expect(card.transitionDuration).toBe("0s");
+    assert.equal(transition, undefined);
+    assert.equal(card.transitionDuration, "0s");
     return;
   }
-  expect(transition).toBeDefined();
-  expect(card.transitionProperty).toBe("box-shadow");
+  assert.notEqual(transition, undefined);
+  assert.equal(card.transitionProperty, "box-shadow");
   if (!transition) return;
   const duration = transition.effect.getTiming().duration;
-  expect(duration).toBeGreaterThan(0);
+  assert.ok(duration > 0);
   transition.currentTime = duration / 2;
   const intermediate = appearance(panel).shadow;
-  expect(intermediate).not.toBe(previous);
+  assert.notEqual(intermediate, previous);
   transition.finish();
   await transition.finished;
-  expect(intermediate).not.toBe(appearance(panel).shadow);
+  assert.notEqual(intermediate, appearance(panel).shadow);
 }
 
 describe("one-theme keep-open modal shadow", () => {
   for (const theme of ["one-day-ui", "one-night-ui"]) {
     it(`tints and restores the existing shadow without changing borders or radii in ${theme}`, async () => {
-      jasmine.useRealClock();
-      jasmine.attachToDOM(lumine.workspace.getElement());
+      attachToDOM(lumine.workspace.getElement());
       await lumine.packages.activatePackage("one-theme");
       await lumine.packages.activatePackage(theme);
       const host = lumine.workspace.addSelectList({
@@ -76,14 +77,15 @@ describe("one-theme keep-open modal shadow", () => {
         await host.show();
         const model = host.getModel();
         const panel = host.getPanel().getElement();
-        expect(getComputedStyle(panel, "::after").backdropFilter).toBe("blur(3px)");
+        assert.equal(getComputedStyle(panel, "::after").backdropFilter, "blur(3px)");
         panel.style.setProperty("--overlay-backdrop-blur", "5px");
-        expect(getComputedStyle(panel, "::after").backdropFilter).toBe("blur(5px)");
+        assert.equal(getComputedStyle(panel, "::after").backdropFilter, "blur(5px)");
         panel.style.removeProperty("--overlay-backdrop-blur");
         const normal = appearance(panel);
-        expect(normal.cardRadius).toBe("9px");
-        expect(normal.listRadius).toBe("6px");
-        expect(normal.shadow).toBe(
+        assert.equal(normal.cardRadius, "9px");
+        assert.equal(normal.listRadius, "6px");
+        assert.equal(
+          normal.shadow,
           resolvedShadow(
             panel,
             "inset 0 0 0 1px var(--overlay-border-color), 0 4px 12px -4px rgba(0, 0, 0, 0.35), 0 20px 48px -12px rgba(0, 0, 0, 0.55)",
@@ -92,20 +94,21 @@ describe("one-theme keep-open modal shadow", () => {
         const action = model
           .getAvailableActions()
           .find(({ command }) => command === "select-list:toggle-keep-open");
-        expect(action.context).toBe("dialog");
-        expect(action.keystrokes).toEqual(["f12"]);
+        assert.equal(action.context, "dialog");
+        assert.deepEqual(action.keystrokes, ["f12"]);
 
         await toggleKeepOpen(model, panel, action.command);
         const retained = appearance(panel);
-        expect(model.isKeepOpen()).toBe(true);
-        expect(host.isVisible()).toBe(true);
-        expect(panel.hasAttribute("keep-open")).toBe(true);
-        expect(getComputedStyle(panel).outlineStyle).toBe("none");
-        expect(retained.border).toEqual(normal.border);
-        expect(retained.cardRadius).toBe(normal.cardRadius);
-        expect(retained.listRadius).toBe(normal.listRadius);
-        expect(retained.shadow).not.toBe(normal.shadow);
-        expect(retained.shadow).toBe(
+        assert.equal(model.isKeepOpen(), true);
+        assert.equal(host.isVisible(), true);
+        assert.equal(panel.hasAttribute("keep-open"), true);
+        assert.equal(getComputedStyle(panel).outlineStyle, "none");
+        assert.deepEqual(retained.border, normal.border);
+        assert.equal(retained.cardRadius, normal.cardRadius);
+        assert.equal(retained.listRadius, normal.listRadius);
+        assert.notEqual(retained.shadow, normal.shadow);
+        assert.equal(
+          retained.shadow,
           resolvedShadow(
             panel,
             "inset 0 0 0 1px var(--overlay-border-color), 0 4px 12px -4px color-mix(in srgb, var(--accent-indicator-color) 55%, transparent), 0 20px 48px -12px color-mix(in srgb, var(--accent-indicator-color) 45%, transparent)",
@@ -113,9 +116,9 @@ describe("one-theme keep-open modal shadow", () => {
         );
 
         await toggleKeepOpen(model, panel, action.command);
-        expect(model.isKeepOpen()).toBe(false);
-        expect(panel.hasAttribute("keep-open")).toBe(false);
-        expect(appearance(panel)).toEqual(normal);
+        assert.equal(model.isKeepOpen(), false);
+        assert.equal(panel.hasAttribute("keep-open"), false);
+        assert.deepEqual(appearance(panel), normal);
       } finally {
         await host.destroy();
         await lumine.packages.deactivatePackage(theme);

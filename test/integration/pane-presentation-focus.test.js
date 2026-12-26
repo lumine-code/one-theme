@@ -1,3 +1,5 @@
+const { it, beforeEach, afterEach } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 function resolvedColor(container, value) {
@@ -9,18 +11,17 @@ function resolvedColor(container, value) {
   return color;
 }
 
-jasmine.describeWithDocumentFocus("One pane presentation focus markers", () => {
+describeWithDocumentFocus("One pane presentation focus markers", () => {
   let presentation, bar;
 
   beforeEach(async () => {
-    jasmine.useRealClock();
     lumine.config.set("core.destroyEmptyPanes", false);
     lumine.config.set("theme.accentSource", "theme");
     const workspace = lumine.workspace.getElement();
     workspace.style.width = "800px";
     workspace.style.height = "500px";
-    jasmine.attachToDOM(workspace);
-    await lumine.packages.activatePackage(path.resolve(__dirname, ".."));
+    attachToDOM(workspace);
+    await lumine.packages.activatePackage(path.resolve(__dirname, "../.."));
   });
 
   afterEach(async () => {
@@ -56,39 +57,39 @@ jasmine.describeWithDocumentFocus("One pane presentation focus markers", () => {
         );
         const assertMarker = () => {
           const marker = getComputedStyle(tab, "::before");
-          expect(marker.content).toBe('""');
-          expect(marker.width).toBe("2px");
-          expect(marker.backgroundColor).toBe(accent);
-          expect(pane.getElement().classList.contains("active")).toBeTrue();
+          assert.equal(marker.content, '""');
+          assert.equal(marker.width, "2px");
+          assert.equal(marker.backgroundColor, accent);
+          assert.equal(pane.getElement().classList.contains("active"), true);
         };
 
         input.focus();
         assertMarker();
         presentation = container.presentPane(pane);
-        expect(pane.getElement().parentElement).toBe(presentation.slot);
-        expect(document.activeElement).toBe(input);
+        assert.equal(pane.getElement().parentElement, presentation.slot);
+        assert.equal(document.activeElement, input);
         assertMarker();
         const wasBlurred = document.body.classList.contains("is-blurred");
         document.body.classList.add("is-blurred");
         try {
-          expect(document.activeElement).toBe(input);
-          expect(pane.getElement().classList.contains("active")).toBeTrue();
-          expect(getComputedStyle(tab, "::before").backgroundColor).toBe(neutral);
+          assert.equal(document.activeElement, input);
+          assert.equal(pane.getElement().classList.contains("active"), true);
+          assert.equal(getComputedStyle(tab, "::before").backgroundColor, neutral);
         } finally {
           document.body.classList.toggle("is-blurred", wasBlurred);
         }
         assertMarker();
         input.setSelectionRange(input.value.length, input.value.length);
         input.setRangeText(" document", input.selectionStart, input.selectionEnd, "end");
-        expect(input.value).toBe("Editable document");
-        expect(document.activeElement).toBe(input);
+        assert.equal(input.value, "Editable document");
+        assert.equal(document.activeElement, input);
         assertMarker();
 
         const outside = document.createElement("button");
-        jasmine.attachToDOM(outside);
+        attachToDOM(outside);
         outside.focus();
-        expect(getComputedStyle(tab, "::before").content).toBe('""');
-        expect(getComputedStyle(tab, "::before").backgroundColor).toBe(neutral);
+        assert.equal(getComputedStyle(tab, "::before").content, '""');
+        assert.equal(getComputedStyle(tab, "::before").backgroundColor, neutral);
         input.focus();
         assertMarker();
 

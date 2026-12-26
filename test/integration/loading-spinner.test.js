@@ -1,3 +1,5 @@
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("loading spinners", () => {
   for (const theme of ["one-day-ui", "one-night-ui"]) {
     it(`keeps animated rings inside every spinner size in ${theme}`, async () => {
@@ -19,26 +21,24 @@ describe("loading spinners", () => {
           spinner.className = `loading-spinner-${size}`;
           fixture.replaceChildren(spinner);
           const bounds = spinner.getBoundingClientRect().toJSON();
-          expect(bounds.width).toBe(pixels);
-          expect(bounds.height).toBe(pixels);
+          assert.equal(bounds.width, pixels);
+          assert.equal(bounds.height, pixels);
           // The host also animates its initial visibility in core.
           const animations = spinner
             .getAnimations({ subtree: true })
             .filter((animation) => animation.animationName === "spinner-animation");
           const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-          expect(animations.length).toBe(reducedMotion ? 0 : 2);
-          expect(parseFloat(getComputedStyle(spinner, "::before").borderTopWidth)).toBeGreaterThan(
-            0,
-          );
+          assert.equal(animations.length, reducedMotion ? 0 : 2);
+          assert.ok(parseFloat(getComputedStyle(spinner, "::before").borderTopWidth) > 0);
           for (const animation of animations) animation.pause();
 
           for (let time = 0; time <= 1200; time += 75) {
             for (const animation of animations) animation.currentTime = time;
-            expect(fixture.scrollWidth).toBe(pixels);
-            expect(fixture.scrollHeight).toBe(pixels);
-            expect(fixture.clientWidth).toBe(pixels);
-            expect(fixture.clientHeight).toBe(pixels);
-            expect(spinner.getBoundingClientRect().toJSON()).toEqual(bounds);
+            assert.equal(fixture.scrollWidth, pixels);
+            assert.equal(fixture.scrollHeight, pixels);
+            assert.equal(fixture.clientWidth, pixels);
+            assert.equal(fixture.clientHeight, pixels);
+            assert.deepEqual(spinner.getBoundingClientRect().toJSON(), bounds);
           }
         }
       } finally {

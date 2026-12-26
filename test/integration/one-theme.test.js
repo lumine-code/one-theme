@@ -1,4 +1,15 @@
+const { describe, it, afterEach } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
+
+function assertClose(actual, expected, precision, context = "") {
+  // Compare half a unit at the requested precision after rounding one extra digit.
+  const delta = Math.round(Math.abs(actual - expected) * 10 ** (precision + 1));
+  assert.ok(
+    Number.isFinite(actual) && Number.isFinite(expected) && delta <= 5,
+    `${context} Expected ${actual} to match ${expected} at ${precision} decimal places`.trim(),
+  );
+}
 
 const root = document.documentElement;
 
@@ -91,23 +102,23 @@ describe("one-theme", () => {
     const workspace = lumine.views.getView(lumine.workspace);
 
     // Defaults.
-    expect(workspace.getAttribute("ui-tabsizing")).toBe("even");
-    expect(workspace.hasAttribute("ui-tab-close-button")).toBe(false);
-    expect(workspace.hasAttribute("ui-dock-buttons")).toBe(false);
+    assert.equal(workspace.getAttribute("ui-tabsizing"), "even");
+    assert.equal(workspace.hasAttribute("ui-tab-close-button"), false);
+    assert.equal(workspace.hasAttribute("ui-dock-buttons"), false);
 
     // Changing a setting updates the matching attribute.
     lumine.config.set("one-theme.tabSizing", "Maximum");
-    expect(workspace.getAttribute("ui-tabsizing")).toBe("maximum");
+    assert.equal(workspace.getAttribute("ui-tabsizing"), "maximum");
 
     lumine.config.set("one-theme.tabCloseButton", "Left");
-    expect(workspace.getAttribute("ui-tab-close-button")).toBe("left");
+    assert.equal(workspace.getAttribute("ui-tab-close-button"), "left");
 
     lumine.config.set("one-theme.hideDockButtons", true);
-    expect(workspace.getAttribute("ui-dock-buttons")).toBe("hidden");
+    assert.equal(workspace.getAttribute("ui-dock-buttons"), "hidden");
 
-    expect(root.hasAttribute("ui-tabsizing")).toBe(false);
-    expect(root.hasAttribute("ui-tab-close-button")).toBe(false);
-    expect(root.hasAttribute("ui-dock-buttons")).toBe(false);
+    assert.equal(root.hasAttribute("ui-tabsizing"), false);
+    assert.equal(root.hasAttribute("ui-tab-close-button"), false);
+    assert.equal(root.hasAttribute("ui-dock-buttons"), false);
   });
 
   it("removes the attributes when deactivated", async () => {
@@ -115,12 +126,12 @@ describe("one-theme", () => {
     const workspace = lumine.views.getView(lumine.workspace);
     lumine.config.set("one-theme.tabCloseButton", "Left");
     lumine.config.set("one-theme.hideDockButtons", true);
-    expect(workspace.getAttribute("ui-dock-buttons")).toBe("hidden");
+    assert.equal(workspace.getAttribute("ui-dock-buttons"), "hidden");
 
     await lumine.packages.deactivatePackage("one-theme");
-    expect(workspace.hasAttribute("ui-tabsizing")).toBe(false);
-    expect(workspace.hasAttribute("ui-tab-close-button")).toBe(false);
-    expect(workspace.hasAttribute("ui-dock-buttons")).toBe(false);
+    assert.equal(workspace.hasAttribute("ui-tabsizing"), false);
+    assert.equal(workspace.hasAttribute("ui-tab-close-button"), false);
+    assert.equal(workspace.hasAttribute("ui-dock-buttons"), false);
   });
 
   it("clips its animated stripes without moving or replacing native progress", async () => {
@@ -133,49 +144,49 @@ describe("one-theme", () => {
     document.body.appendChild(progress);
     try {
       const bounds = progress.getBoundingClientRect().toJSON();
-      expect(progress.position).toBe(-1);
-      expect(progress.children.length).toBe(0);
-      expect(getComputedStyle(progress).overflow).toBe("hidden");
-      expect(getComputedStyle(progress, "::before").content).toBe('""');
+      assert.equal(progress.position, -1);
+      assert.equal(progress.children.length, 0);
+      assert.equal(getComputedStyle(progress).overflow, "hidden");
+      assert.equal(getComputedStyle(progress, "::before").content, '""');
       const stripe = getComputedStyle(progress, "::before");
-      expect(parseFloat(stripe.width)).toBeGreaterThan(bounds.width);
-      expect(parseFloat(stripe.height)).toBe(bounds.height);
+      assert.ok(parseFloat(stripe.width) > bounds.width);
+      assert.equal(parseFloat(stripe.height), bounds.height);
       const border = getComputedStyle(progress, "::after").boxShadow;
-      expect(getComputedStyle(progress).boxShadow).toBe("none");
+      assert.equal(getComputedStyle(progress).boxShadow, "none");
 
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        expect(getComputedStyle(progress).willChange).toBe("transform");
+        assert.equal(getComputedStyle(progress).willChange, "transform");
         const animation = progress.getAnimations({ subtree: true })[0];
-        expect(animation.effect.pseudoElement).toBe("::before");
+        assert.equal(animation.effect.pseudoElement, "::before");
         animation.pause();
         for (const time of [0, 312.5, 4999, 5000]) {
           animation.currentTime = time;
           const transform = new DOMMatrix(getComputedStyle(progress, "::before").transform);
-          expect(transform.m41).toBeCloseTo((-100 * (time % 5000)) / 5000, 2);
-          expect(transform.m41).toBeLessThanOrEqual(0);
-          expect(parseFloat(stripe.width) + transform.m41).toBeGreaterThanOrEqual(bounds.width);
-          expect(progress.getBoundingClientRect().toJSON()).toEqual(bounds);
+          assertClose(transform.m41, (-100 * (time % 5000)) / 5000, 2);
+          assert.ok(transform.m41 <= 0);
+          assert.ok(parseFloat(stripe.width) + transform.m41 >= bounds.width);
+          assert.deepEqual(progress.getBoundingClientRect().toJSON(), bounds);
         }
       } else {
-        expect(getComputedStyle(progress).willChange).toBe("auto");
-        expect(stripe.animationName).toBe("none");
-        expect(stripe.backgroundImage).not.toBe("none");
+        assert.equal(getComputedStyle(progress).willChange, "auto");
+        assert.equal(stripe.animationName, "none");
+        assert.notEqual(stripe.backgroundImage, "none");
       }
 
       progress.value = 10;
-      expect(progress.position).toBe(0.25);
-      expect(getComputedStyle(progress, "::before").content).toBe("none");
-      expect(getComputedStyle(progress, "::after").content).toBe("none");
-      expect(progress.getAnimations({ subtree: true }).length).toBe(0);
-      expect(getComputedStyle(progress).boxShadow).toBe(border);
-      expect(getComputedStyle(progress).willChange).toBe("auto");
-      expect(progress.getBoundingClientRect().toJSON()).toEqual(bounds);
+      assert.equal(progress.position, 0.25);
+      assert.equal(getComputedStyle(progress, "::before").content, "none");
+      assert.equal(getComputedStyle(progress, "::after").content, "none");
+      assert.equal(progress.getAnimations({ subtree: true }).length, 0);
+      assert.equal(getComputedStyle(progress).boxShadow, border);
+      assert.equal(getComputedStyle(progress).willChange, "auto");
+      assert.deepEqual(progress.getBoundingClientRect().toJSON(), bounds);
 
       progress.removeAttribute("value");
-      expect(progress.position).toBe(-1);
-      expect(getComputedStyle(progress, "::before").content).toBe('""');
-      expect(progress.textContent).toBe("Loading");
-      expect(progress.getBoundingClientRect().toJSON()).toEqual(bounds);
+      assert.equal(progress.position, -1);
+      assert.equal(getComputedStyle(progress, "::before").content, '""');
+      assert.equal(progress.textContent, "Loading");
+      assert.deepEqual(progress.getBoundingClientRect().toJSON(), bounds);
     } finally {
       progress.remove();
     }
@@ -196,12 +207,12 @@ describe("one-theme", () => {
     bar.appendChild(tab);
     document.body.appendChild(bar);
     try {
-      expect(tab.matches(":hover")).toBe(false);
-      expect(getComputedStyle(close).transform).toBe("matrix(0, 0, 0, 0, 0, 0)");
+      assert.equal(tab.matches(":hover"), false);
+      assert.equal(getComputedStyle(close).transform, "matrix(0, 0, 0, 0, 0, 0)");
       tab.classList.add("is-hovered");
-      expect(getComputedStyle(close).transform).toBe("matrix(1, 0, 0, 1, 0, 0)");
+      assert.equal(getComputedStyle(close).transform, "matrix(1, 0, 0, 1, 0, 0)");
       tab.classList.remove("is-hovered");
-      expect(getComputedStyle(close).transform).toBe("matrix(0, 0, 0, 0, 0, 0)");
+      assert.equal(getComputedStyle(close).transform, "matrix(0, 0, 0, 0, 0, 0)");
     } finally {
       bar.remove();
     }
@@ -215,24 +226,25 @@ describe("one-theme", () => {
       fixture.style.fontSize = "12px";
       fixture.innerHTML =
         '<ul class="tab-bar"><li class="tab"><span class="close-icon"></span></li></ul><button class="dock-tab-close" type="button" aria-label="Close tab" style="font: inherit"><span class="close-icon"></span></button>';
-      jasmine.attachToDOM(fixture);
+      attachToDOM(fixture);
       try {
         const normal = fixture.querySelector(".tab .close-icon");
         const shared = fixture.querySelector(".dock-tab-close > .close-icon");
         for (const property of ["width", "height", "fontSize", "lineHeight", "borderRadius"]) {
-          expect(getComputedStyle(shared)[property])
-            .withContext(`${mode} ${property}`)
-            .toBe(getComputedStyle(normal)[property]);
+          assert.equal(
+            getComputedStyle(shared)[property],
+            getComputedStyle(normal)[property],
+            `${mode} ${property}`,
+          );
         }
-        expect(getComputedStyle(shared).width).toBe("18px");
-        expect(getComputedStyle(shared, "::before").fontSize).toBe(
+        assert.equal(getComputedStyle(shared).width, "18px");
+        assert.equal(
+          getComputedStyle(shared, "::before").fontSize,
           getComputedStyle(normal, "::before").fontSize,
         );
-        expect(Number.parseFloat(getComputedStyle(shared, "::before").fontSize)).toBeCloseTo(
-          13.2,
-          1,
-        );
-        expect(getComputedStyle(shared).transitionProperty).toBe(
+        assertClose(Number.parseFloat(getComputedStyle(shared, "::before").fontSize), 13.2, 1);
+        assert.equal(
+          getComputedStyle(shared).transitionProperty,
           getComputedStyle(normal).transitionProperty,
         );
       } finally {
@@ -256,10 +268,10 @@ describe("one-theme", () => {
     tabBar.appendChild(tab);
     dock.appendChild(tabBar);
     const workspace = lumine.views.getView(lumine.workspace);
-    jasmine.attachToDOM(workspace);
+    attachToDOM(workspace);
     workspace.appendChild(dock);
 
-    expect(getComputedStyle(tab).maxWidth).toBe("140px");
+    assert.equal(getComputedStyle(tab).maxWidth, "140px");
     dock.remove();
   });
 
@@ -276,8 +288,8 @@ describe("one-theme", () => {
       const highlight = document.createElement("span");
       highlight.className = `highlight-${kind}`;
       fixture.appendChild(highlight);
-      expect(getComputedStyle(highlight).color).toBe(color);
-      expect(getComputedStyle(highlight).backgroundColor).toBe("rgb(20, 40, 60)");
+      assert.equal(getComputedStyle(highlight).color, color);
+      assert.equal(getComputedStyle(highlight).backgroundColor, "rgb(20, 40, 60)");
     }
 
     fixture.remove();
@@ -296,7 +308,7 @@ describe("one-theme", () => {
         highlight.className = `highlight-${kind}`;
         fixture.appendChild(highlight);
         const style = getComputedStyle(highlight);
-        expect(contrastRatio(style.color, style.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+        assert.ok(contrastRatio(style.color, style.backgroundColor) >= 4.5);
       }
 
       fixture.remove();
@@ -317,9 +329,13 @@ describe("one-theme", () => {
           "--syntax-gutter-background-color",
           "--syntax-gutter-background-color-selected",
         ]) {
-          expect(
-            contrastRatio(staged, colorOf(background), colorOf("--syntax-gutter-background-color")),
-          ).toBeGreaterThanOrEqual(4.5);
+          assert.ok(
+            contrastRatio(
+              staged,
+              colorOf(background),
+              colorOf("--syntax-gutter-background-color"),
+            ) >= 4.5,
+          );
         }
         // Preserve a visible color difference while keeping staged text readable.
         const primaryChannels = rgbaOf(primary).slice(0, 3);
@@ -330,7 +346,7 @@ describe("one-theme", () => {
             0,
           ),
         );
-        expect(distance).toBeGreaterThanOrEqual(0.15);
+        assert.ok(distance >= 0.15);
       }
 
       await lumine.packages.deactivatePackage(themeName);
@@ -347,9 +363,9 @@ describe("one-theme", () => {
       primary.className = "btn btn-primary";
       document.body.appendChild(primary);
       // Original One accents and muted tabs are verified against upstream in
-      // original-palette-spec; do not force those colors darker for a ratio.
-      expect(getComputedStyle(primary).color).toBe(colorOf("--accent-foreground-color"));
-      expect(getComputedStyle(primary).backgroundColor).toBe(colorOf("--accent-background-color"));
+      // original-palette.test.js. Keep their reference values when checking contrast.
+      assert.equal(getComputedStyle(primary).color, colorOf("--accent-foreground-color"));
+      assert.equal(getComputedStyle(primary).backgroundColor, colorOf("--accent-background-color"));
       primary.remove();
 
       for (const kind of ["info", "success", "warning", "error"]) {
@@ -366,7 +382,7 @@ describe("one-theme", () => {
             hoverShift,
           )}))`,
         ]) {
-          expect(contrastRatio(foreground, resolvedColor(expression))).toBeGreaterThanOrEqual(4.5);
+          assert.ok(contrastRatio(foreground, resolvedColor(expression)) >= 4.5);
         }
         button.remove();
       }
@@ -378,7 +394,7 @@ describe("one-theme", () => {
       tabBar.appendChild(tab);
       document.body.appendChild(tabBar);
       const tabStyle = getComputedStyle(tab);
-      expect(tabStyle.color).toBe(colorOf("--tab-text-color"));
+      assert.equal(tabStyle.color, colorOf("--tab-text-color"));
       tabBar.remove();
 
       await lumine.packages.deactivatePackage(themeName);
@@ -402,8 +418,8 @@ describe("one-theme", () => {
 
         const standaloneStyle = getComputedStyle(standalone);
         const groupedStyle = getComputedStyle(grouped);
-        expect(groupedStyle.color).toBe(standaloneStyle.color);
-        expect(groupedStyle.backgroundColor).toBe(standaloneStyle.backgroundColor);
+        assert.equal(groupedStyle.color, standaloneStyle.color);
+        assert.equal(groupedStyle.backgroundColor, standaloneStyle.backgroundColor);
 
         standalone.remove();
         group.remove();
@@ -424,7 +440,7 @@ describe("one-theme", () => {
     button.appendChild(caret);
     document.body.appendChild(button);
 
-    expect(getComputedStyle(caret).borderTopColor).toBe("rgb(1, 2, 3)");
+    assert.equal(getComputedStyle(caret).borderTopColor, "rgb(1, 2, 3)");
     button.remove();
   });
 
@@ -433,8 +449,9 @@ describe("one-theme", () => {
 
     for (const themeName of ["one-day-ui", "one-night-ui"]) {
       await lumine.packages.activatePackage(themeName);
-      expect(colorOf("--text-color-conflicted")).toBe(colorOf("--text-color-removed"));
-      expect(rgbaOf(colorOf("--tab-inactive-status-conflicted"))[3]).toBeCloseTo(
+      assert.equal(colorOf("--text-color-conflicted"), colorOf("--text-color-removed"));
+      assertClose(
+        rgbaOf(colorOf("--tab-inactive-status-conflicted"))[3],
         rgbaOf(colorOf("--tab-inactive-status-added"))[3],
         2,
       );
@@ -447,8 +464,8 @@ describe("one-theme", () => {
 
     const themePack = lumine.themes.getThemePacks().find(({ name }) => name === "One");
 
-    expect(themePack.light).toEqual(["one-day-ui", "one-day-syntax"]);
-    expect(themePack.dark).toEqual(["one-night-ui", "one-night-syntax"]);
+    assert.deepEqual(themePack.light, ["one-day-ui", "one-day-syntax"]);
+    assert.deepEqual(themePack.dark, ["one-night-ui", "one-night-syntax"]);
   });
 
   it("keeps its package-specific config stylesheet out of the shared UI directory", async () => {
@@ -457,7 +474,7 @@ describe("one-theme", () => {
     const uiPaths = lumine.packages.getLoadedPackage("one-day-ui").getStylesheetPaths();
     const configPath = uiPaths.find((stylePath) => path.basename(stylePath) === "config.css");
 
-    expect(configPath).toContain(path.join("one-theme", "styles", "one-ui"));
+    assert.ok(configPath.includes(path.join("one-theme", "styles", "one-ui")));
   });
 
   it("loads the shared UI cascade as one stylesheet", async () => {
@@ -469,7 +486,10 @@ describe("one-theme", () => {
       .getStylesheetPaths()
       .filter((stylePath) => stylePath.includes(sharedDir));
 
-    expect(sharedPaths.map((stylePath) => path.basename(stylePath))).toEqual(["main.css"]);
+    assert.deepEqual(
+      sharedPaths.map((stylePath) => path.basename(stylePath)),
+      ["main.css"],
+    );
   });
 
   it("gives both syntax themes the same rule sheets", async () => {
@@ -484,11 +504,12 @@ describe("one-theme", () => {
 
     const dayRules = rulesFor("one-day-syntax");
 
-    expect(dayRules.length).toBeGreaterThan(1);
-    expect(dayRules).toEqual(rulesFor("one-night-syntax"));
+    assert.ok(dayRules.length > 1);
+    assert.deepEqual(dayRules, rulesFor("one-night-syntax"));
     // Numbered, because the cascade depends on the order they load in: the
     // current scope vocabulary corrects the legacy one, not the other way round.
-    expect(dayRules.map((stylePath) => path.basename(stylePath))).toEqual(
+    assert.deepEqual(
+      dayRules.map((stylePath) => path.basename(stylePath)),
       [...dayRules.map((stylePath) => path.basename(stylePath))].sort(),
     );
   });
@@ -510,14 +531,17 @@ describe("one-theme", () => {
       .join("\n");
     harvester.remove();
 
-    expect(harvested).toContain(".syntax--keyword");
-    expect(harvested).toContain("--syntax-symbolic-color");
+    assert.ok(harvested.includes(".syntax--keyword"));
+    assert.ok(harvested.includes("--syntax-symbolic-color"));
 
     const names = lumine.packages
       .getLoadedPackage("one-day-syntax")
       .getStylesheetPaths()
       .map((stylePath) => path.basename(stylePath));
-    expect(names.filter((name) => name.includes(".lumine-text-editor."))).toEqual([]);
+    assert.deepEqual(
+      names.filter((name) => name.includes(".lumine-text-editor.")),
+      [],
+    );
   });
 
   it("keeps symbolic tokens monochrome by day and tinted by night", async () => {
@@ -526,14 +550,14 @@ describe("one-theme", () => {
     await lumine.packages.activatePackage("one-day-syntax");
     const dayMono = colorOf("--mono-1");
     for (const classNames of SYMBOLIC_TOKENS) {
-      expect(colorOfToken(classNames)).toBe(dayMono);
+      assert.equal(colorOfToken(classNames), dayMono);
     }
     await lumine.packages.deactivatePackage("one-day-syntax");
 
     await lumine.packages.activatePackage("one-night-syntax");
     const nightAccent = colorOf("--hue-3");
     for (const classNames of SYMBOLIC_TOKENS) {
-      expect(colorOfToken(classNames)).toBe(nightAccent);
+      assert.equal(colorOfToken(classNames), nightAccent);
     }
   });
 
@@ -548,11 +572,11 @@ describe("one-theme", () => {
       for (const theme of ["one-day-syntax", "one-night-syntax"]) {
         await lumine.packages.activatePackage(theme);
         language.className = "syntax--source syntax--ts";
-        expect(colorOfToken(operator, language)).toBe(colorOf("--syntax-color-keyword"));
-        expect(colorOfToken(arrow, language)).toBe(colorOf("--mono-1"));
+        assert.equal(colorOfToken(operator, language), colorOf("--syntax-color-keyword"));
+        assert.equal(colorOfToken(arrow, language), colorOf("--mono-1"));
 
         language.className = "syntax--source syntax--flow";
-        expect(colorOfToken(operator, language)).toBe(colorOf("--hue-1"));
+        assert.equal(colorOfToken(operator, language), colorOf("--hue-1"));
         await lumine.packages.deactivatePackage(theme);
       }
     } finally {
@@ -565,8 +589,8 @@ describe("one-theme", () => {
 
     for (const themeName of ["one-day-syntax", "one-night-syntax"]) {
       await lumine.packages.activatePackage(themeName);
-      expect(colorOfToken(["syntax--string"])).toBe(colorOf("--syntax-color-string"));
-      expect(colorOfToken(["syntax--comment"])).toBe(colorOf("--syntax-color-comment"));
+      assert.equal(colorOfToken(["syntax--string"]), colorOf("--syntax-color-string"));
+      assert.equal(colorOfToken(["syntax--comment"]), colorOf("--syntax-color-comment"));
       await lumine.packages.deactivatePackage(themeName);
     }
   });
@@ -591,11 +615,9 @@ describe("one-theme", () => {
         button.className = className;
         button.textContent = "Action";
         heading.appendChild(button);
-        expect(getComputedStyle(button).color).withContext(className).toBe("rgb(1, 2, 3)");
+        assert.equal(getComputedStyle(button).color, "rgb(1, 2, 3)", className);
         button.focus();
-        expect(getComputedStyle(button).color)
-          .withContext(`${className}:focus`)
-          .toBe("rgb(1, 2, 3)");
+        assert.equal(getComputedStyle(button).color, "rgb(1, 2, 3)", `${className}:focus`);
         button.remove();
         heading.style.removeProperty(`--${variable}`);
       }
@@ -611,7 +633,7 @@ describe("one-theme", () => {
       const editor = await lumine.workspace.open();
       editor.setText("first\nsecond");
       const view = lumine.views.getView(editor);
-      jasmine.attachToDOM(lumine.views.getView(lumine.workspace));
+      attachToDOM(lumine.views.getView(lumine.workspace));
       const properties = {
         "syntax-gutter-background-color": "rgb(11, 22, 33)",
         "syntax-gutter-background-color-selected": "rgb(22, 33, 44)",
@@ -621,12 +643,13 @@ describe("one-theme", () => {
         view.style.setProperty(`--${name}`, value);
       try {
         await waitForFrames(() => view.querySelector(".active-line-number"));
-        expect(getComputedStyle(view.querySelector(".gutter")).backgroundColor).toBe(
+        assert.equal(
+          getComputedStyle(view.querySelector(".gutter")).backgroundColor,
           "rgb(11, 22, 33)",
         );
         const active = getComputedStyle(view.querySelector(".active-line-number"));
-        expect(active.backgroundColor).toBe("rgb(22, 33, 44)");
-        expect(active.color).toBe("rgb(33, 44, 55)");
+        assert.equal(active.backgroundColor, "rgb(22, 33, 44)");
+        assert.equal(active.color, "rgb(33, 44, 55)");
       } finally {
         editor.destroy();
         await lumine.packages.deactivatePackage(themeName);
@@ -670,9 +693,7 @@ describe("one-theme", () => {
           const token = document.createElement("span");
           token.className = scopes.map((scope) => `syntax--${scope}`).join(" ");
           fixture.appendChild(token);
-          expect(getComputedStyle(token).color)
-            .withContext(`${themeName}: ${scopes}`)
-            .toBe("rgb(1, 2, 3)");
+          assert.equal(getComputedStyle(token).color, "rgb(1, 2, 3)", `${themeName}: ${scopes}`);
           token.remove();
           fixture.style.removeProperty(`--syntax-color-${role}`);
         }
@@ -695,8 +716,9 @@ describe("one-theme", () => {
     tabBar.appendChild(tab);
     document.body.appendChild(tabBar);
     try {
-      expect(getComputedStyle(tab).backgroundColor).toBe(colorOf("--syntax-background-color"));
-      expect(colorOf("--scrollbar-background-color-editor")).toBe(
+      assert.equal(getComputedStyle(tab).backgroundColor, colorOf("--syntax-background-color"));
+      assert.equal(
+        colorOf("--scrollbar-background-color-editor"),
         colorOf("--syntax-background-color"),
       );
     } finally {
@@ -711,7 +733,7 @@ describe("one-theme", () => {
     root.style.setProperty("--accent-indicator-color", "#000000");
     root.style.setProperty("--accent-indicator-text-color", "#ffffff");
     try {
-      expect(colorOf("--text-color-on-info")).toBe(before);
+      assert.equal(colorOf("--text-color-on-info"), before);
     } finally {
       root.style.removeProperty("--accent-indicator-color");
       root.style.removeProperty("--accent-indicator-text-color");
@@ -730,8 +752,9 @@ describe("one-theme", () => {
     for (const themeName of ["one-day-syntax", "one-night-syntax"]) {
       await lumine.packages.activatePackage(themeName);
       const magicColor = colorOf("--syntax-color-magic");
-      expect(colorOfToken(magicClasses)).toBe(magicColor);
-      expect(colorOfToken([...magicClasses, "syntax--punctuation", "syntax--definition"])).toBe(
+      assert.equal(colorOfToken(magicClasses), magicColor);
+      assert.equal(
+        colorOfToken([...magicClasses, "syntax--punctuation", "syntax--definition"]),
         magicColor,
       );
       for (const directiveClasses of [
@@ -739,11 +762,12 @@ describe("one-theme", () => {
         ["syntax--keyword", "syntax--control", "syntax--import"],
         ["syntax--storage", "syntax--type", "syntax--function"],
       ]) {
-        expect(colorOfToken([...directiveClasses, "syntax--python"])).not.toBe(magicColor);
+        assert.notEqual(colorOfToken([...directiveClasses, "syntax--python"]), magicColor);
       }
-      expect(
+      assert.equal(
         colorOfToken(["syntax--support", "syntax--function", "syntax--magic", "syntax--python"]),
-      ).toBe(colorOfToken(["syntax--support", "syntax--function", "syntax--python"]));
+        colorOfToken(["syntax--support", "syntax--function", "syntax--python"]),
+      );
       await lumine.packages.deactivatePackage(themeName);
     }
   });
@@ -761,18 +785,18 @@ describe("one-theme", () => {
       try {
         const style = getComputedStyle(token);
         const editorStyle = getComputedStyle(editor);
-        expect(style.color).toBe(colorOf("--syntax-text-color"));
-        expect(rgbaOf(style.backgroundColor)[3]).toBeCloseTo(0.12, 2);
+        assert.equal(style.color, colorOf("--syntax-text-color"));
+        assertClose(rgbaOf(style.backgroundColor)[3], 0.12, 2);
         // The error tint is translucent: measure the painted result over the
         // editor's syntax background rather than its opaque red components.
-        expect(
-          contrastRatio(style.color, style.backgroundColor, editorStyle.backgroundColor),
-        ).toBeGreaterThanOrEqual(4.5);
+        assert.ok(
+          contrastRatio(style.color, style.backgroundColor, editorStyle.backgroundColor) >= 4.5,
+        );
         const parent = document.createElement("span");
         parent.className = "syntax--keyword syntax--control";
         editor.appendChild(parent);
         parent.appendChild(token);
-        expect(getComputedStyle(token).color).toBe(getComputedStyle(parent).color);
+        assert.equal(getComputedStyle(token).color, getComputedStyle(parent).color);
       } finally {
         editor.getModel().destroy();
         editor.remove();
@@ -813,9 +837,9 @@ describe("one-theme", () => {
         const { backgroundColor, boxShadow } = await cursorLineStyle(themeName);
         const shadowColor = boxShadow.slice(0, boxShadow.indexOf(")") + 1);
         const alpha = /[,/]\s*([\d.]+)\s*\)$/.exec(shadowColor);
-        expect(backgroundColor).toBe("rgb(12, 34, 56)");
-        expect(alpha).not.toBeNull();
-        expect(Number(alpha[1])).toBeLessThan(0.2);
+        assert.equal(backgroundColor, "rgb(12, 34, 56)");
+        assert.notEqual(alpha, null);
+        assert.ok(Number(alpha[1]) < 0.2);
       }
     } finally {
       decorationStyles.dispose();
@@ -848,18 +872,19 @@ describe("one-theme", () => {
       controller.write(controller.read());
       const track = controller.vertical.element;
       const trackStyle = getComputedStyle(track);
-      expect(trackStyle.marginTop).toBe("0px");
-      expect(trackStyle.marginBottom).toBe("0px");
-      expect(trackStyle.borderRadius).toBe("0px");
-      expect(track.getBoundingClientRect().height).toBe(list.clientHeight);
+      assert.equal(trackStyle.marginTop, "0px");
+      assert.equal(trackStyle.marginBottom, "0px");
+      assert.equal(trackStyle.borderRadius, "0px");
+      assert.equal(track.getBoundingClientRect().height, list.clientHeight);
       const listStyle = getComputedStyle(list);
-      expect(list.offsetWidth - list.clientWidth).toBe(
+      assert.equal(
+        list.offsetWidth - list.clientWidth,
         parseFloat(listStyle.borderLeftWidth) +
           parseFloat(listStyle.borderRightWidth) +
           lumine.scrollbars.getGeometry(list).verticalSize,
       );
-      expect(controller.geometry.layout).toBe("gutter");
-      expect(controller.layer.classList.contains("is-persistent")).toBeTrue();
+      assert.equal(controller.geometry.layout, "gutter");
+      assert.equal(controller.layer.classList.contains("is-persistent"), true);
     } finally {
       controller.dispose();
       modal.remove();
@@ -887,15 +912,15 @@ describe("one-theme", () => {
     statusBar.appendChild(panel);
     document.body.appendChild(statusBar);
 
-    expect(getComputedStyle(tile).paddingLeft).toBe("9px");
-    expect(getComputedStyle(tile).paddingRight).toBe("9px");
-    expect(getComputedStyle(nested).paddingLeft).toBe("0px");
-    expect(getComputedStyle(nested).paddingRight).toBe("0px");
+    assert.equal(getComputedStyle(tile).paddingLeft, "9px");
+    assert.equal(getComputedStyle(tile).paddingRight, "9px");
+    assert.equal(getComputedStyle(nested).paddingLeft, "0px");
+    assert.equal(getComputedStyle(nested).paddingRight, "0px");
 
     // The panel owns the space between tiles, so a tile carries no margin and
     // the utility's own is not wanted anywhere in a one-line strip.
-    expect(getComputedStyle(panel).gap).toBe("0px");
-    expect(getComputedStyle(nested).marginRight).toBe("0px");
+    assert.equal(getComputedStyle(panel).gap, "0px");
+    assert.equal(getComputedStyle(nested).marginRight, "0px");
     statusBar.remove();
 
     const titleBar = document.createElement("div");
@@ -914,7 +939,7 @@ describe("one-theme", () => {
     // The package supplies the control tile's box; the theme supplies its
     // colour. Pin the variable it reads rather than a palette value.
     titleBar.style.setProperty("--text-color-subtle", "rgb(1, 2, 3)");
-    expect(getComputedStyle(controlTile).color).toBe("rgb(1, 2, 3)");
+    assert.equal(getComputedStyle(controlTile).color, "rgb(1, 2, 3)");
     titleBar.remove();
   });
 });

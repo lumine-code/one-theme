@@ -1,6 +1,8 @@
+const { describe, it, beforeEach, afterEach } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
-const packageRoot = path.resolve(__dirname, "..");
+const packageRoot = path.resolve(__dirname, "../..");
 
 function resolvedColor(container, value) {
   const probe = document.createElement("span");
@@ -15,10 +17,9 @@ describe("One pane item tab content connection", () => {
   let bars;
 
   beforeEach(async () => {
-    jasmine.useRealClock();
     bars = [];
     lumine.config.set("core.destroyEmptyPanes", false);
-    jasmine.attachToDOM(lumine.workspace.getElement());
+    attachToDOM(lumine.workspace.getElement());
     await lumine.packages.activatePackage(packageRoot);
   });
 
@@ -51,8 +52,8 @@ describe("One pane item tab content connection", () => {
         pane.addItem(inactiveRoot);
         pane.addItem(activeRoot);
         pane.activateItem(activeRoot);
-        expect(activeRoot.hasAttribute("data-active-pane-item")).toBeTrue();
-        expect(inactiveRoot.hasAttribute("data-active-pane-item")).toBeFalse();
+        assert.equal(activeRoot.hasAttribute("data-active-pane-item"), true);
+        assert.equal(inactiveRoot.hasAttribute("data-active-pane-item"), false);
         const bar = document.createElement("ul");
         bar.className = "tab-bar";
         bar.setAttribute("location", location);
@@ -87,27 +88,29 @@ describe("One pane item tab content connection", () => {
               };
               const openGeometry = geometry();
               const marker = getComputedStyle(activeTab, "::before").backgroundColor;
-              expect(openEdge).withContext(context).not.toBe(closedEdge);
+              assert.notEqual(openEdge, closedEdge, context);
 
               activeRoot.classList.add("tab-content-separated");
-              expect(edge()).withContext(context).toBe(closedEdge);
-              expect(geometry()).withContext(context).toEqual(openGeometry);
-              expect(getComputedStyle(activeTab, "::before").backgroundColor)
-                .withContext(context)
-                .toBe(marker);
+              assert.equal(edge(), closedEdge, context);
+              assert.deepEqual(geometry(), openGeometry, context);
+              assert.equal(
+                getComputedStyle(activeTab, "::before").backgroundColor,
+                marker,
+                context,
+              );
 
               // Only an immediate active item root can opt in.
               activeRoot.removeAttribute("data-active-pane-item");
-              expect(edge()).withContext(context).toBe(openEdge);
+              assert.equal(edge(), openEdge, context);
               activeRoot.setAttribute("data-active-pane-item", "");
-              expect(edge()).withContext(context).toBe(closedEdge);
+              assert.equal(edge(), closedEdge, context);
               activeRoot.classList.remove("tab-content-separated");
-              expect(edge()).withContext(context).toBe(openEdge);
+              assert.equal(edge(), openEdge, context);
 
               bar.classList.add("icons-only");
               const iconEdge = edge();
               activeRoot.classList.add("tab-content-separated");
-              expect(edge()).withContext(context).toBe(iconEdge);
+              assert.equal(edge(), iconEdge, context);
               activeRoot.classList.remove("tab-content-separated");
               bar.classList.remove("icons-only");
             }

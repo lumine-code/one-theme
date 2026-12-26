@@ -1,5 +1,7 @@
-const reference = require("./fixtures/original-palette.json");
-const family = require("../package.json").name.replace("-theme", "");
+const { describe, it, afterEach } = require("node:test");
+const assert = require("node:assert/strict");
+const reference = require("../../spec/fixtures/original-palette.json");
+const family = require("../../package.json").name.replace("-theme", "");
 
 // Values were evaluated from the upstream LESS sources, not from this theme.
 // Muted labels and accents intentionally retain the original palette instead
@@ -37,9 +39,10 @@ describe(`${family} original One palette`, () => {
             const actual = rgba(`var(--${name})`);
             const expected = rgba(color);
             for (let channel = 0; channel < 4; channel++) {
-              expect(Math.abs(actual[channel] - expected[channel]))
-                .withContext(`${name}, channel ${channel}`)
-                .toBeLessThanOrEqual(1);
+              assert.ok(
+                Math.abs(actual[channel] - expected[channel]) <= 1,
+                `${name}, channel ${channel}`,
+              );
             }
           }
         } finally {
