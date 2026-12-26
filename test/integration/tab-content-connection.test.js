@@ -1,5 +1,6 @@
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("path");
 
 const packageRoot = path.resolve(__dirname, "../..");
@@ -74,6 +75,12 @@ describe("One pane item tab content connection", () => {
                 }),
               );
               const activeTab = bar.querySelector(".tab.active");
+              const inactiveEdges = () =>
+                Array.from(
+                  bar.querySelectorAll(".tab:not(.active)"),
+                  (tab) => getComputedStyle(tab).boxShadow,
+                );
+              const inactive = inactiveEdges();
               const context = `${location}, occupied=${occupied}, tab=${activeIndex ?? "only"}`;
               const edge = () => getComputedStyle(activeTab).boxShadow;
               const closedEdge =
@@ -92,6 +99,7 @@ describe("One pane item tab content connection", () => {
 
               activeRoot.classList.add("tab-content-separated");
               assert.equal(edge(), closedEdge, context);
+              assert.deepEqual(inactiveEdges(), inactive, context);
               assert.deepEqual(geometry(), openGeometry, context);
               assert.equal(
                 getComputedStyle(activeTab, "::before").backgroundColor,
@@ -122,5 +130,48 @@ describe("One pane item tab content connection", () => {
         }
       }
     });
+  }
+});
+
+it("keeps the active edge local to each pane even when panes are nested", () => {
+  // Isolate the stylesheet so a synthetic nested pane needs no editor model.
+  const frame = document.createElement("iframe");
+  attachToDOM(frame);
+  try {
+    const doc = frame.contentDocument;
+    const sheet = doc.createElement("style");
+    sheet.textContent = fs.readFileSync(path.join(packageRoot, "styles/ui/main.css"), "utf8");
+    doc.head.append(sheet);
+    const pane = (parent, name) => {
+      const element = doc.createElement("lumine-pane");
+      element.innerHTML = `
+        <div class="item-views"><section data-active-pane-item></section></div>
+        <ul class="tab-bar">
+          <li class="tab active" style="--tab-border-color: rgb(10, 20, 30)"></li>
+          <li class="tab"></li>
+        </ul>
+      `;
+      const tab = element.querySelector(".active");
+      tab.textContent = name;
+      parent.append(element);
+      return {
+        item: element.querySelector("section"),
+        edge: () => doc.defaultView.getComputedStyle(tab).boxShadow,
+      };
+    };
+    const outer = pane(doc.body, "Outer");
+    const nested = pane(outer.item, "Nested");
+    const sibling = pane(doc.body, "Sibling");
+    const edges = () => [outer.edge(), nested.edge(), sibling.edge()];
+    const closed = "rgb(10, 20, 30) 0px -1px 0px 0px inset";
+    assert.deepEqual(edges(), ["none", "none", "none"]);
+    outer.item.classList.add("tab-content-separated");
+    assert.deepEqual(edges(), [closed, "none", "none"]);
+    nested.item.classList.add("tab-content-separated");
+    assert.deepEqual(edges(), [closed, closed, "none"]);
+    outer.item.classList.remove("tab-content-separated");
+    assert.deepEqual(edges(), ["none", closed, "none"]);
+  } finally {
+    frame.remove();
   }
 });

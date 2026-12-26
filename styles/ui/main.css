@@ -1514,16 +1514,32 @@ progress {
   }
 }
 
-/* A pane item can opt out of the active tab's open content edge. */
-lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated)
-  > .tab-bar:not(.icons-only)
-  > .tab.active {
-  box-shadow: inset 0 -1px 0 var(--tab-border-color);
+/* Keep the item match local to the pane. A change of active item should
+   only invalidate tab styles if the edge changes, and nested panes must
+   choose their own edge independently. */
+@property --one-tab-edge {
+  syntax: "*";
+  inherits: false;
+  initial-value: open;
+}
 
-  &:last-of-type {
-    box-shadow:
-      inset 0 -1px 0 var(--tab-border-color),
-      1px 0 0 var(--base-border-color);
+lumine-pane {
+  container-name: one-pane;
+}
+
+lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
+  --one-tab-edge: closed;
+}
+
+@container one-pane style(--one-tab-edge: closed) {
+  lumine-pane > .tab-bar:not(.icons-only) > .tab.active {
+    box-shadow: inset 0 -1px 0 var(--tab-border-color);
+
+    &:last-of-type {
+      box-shadow:
+        inset 0 -1px 0 var(--tab-border-color),
+        1px 0 0 var(--base-border-color);
+    }
   }
 }
 
@@ -1584,7 +1600,7 @@ lumine-pane.active {
     background: var(--pane-active-indicator-color);
   }
 }
-body:not(.is-blurred) .pane:is(.is-focused, :focus-within, :has(:focus)) {
+body:not(.is-blurred) .pane:is(.is-focused, :focus-within) {
   .tab.active:before {
     background: var(--accent-indicator-color);
   }
@@ -1596,7 +1612,7 @@ body:not(.is-blurred) .pane:is(.is-focused, :focus-within, :has(:focus)) {
 
 /* Docks mark only the selected tab whose pane and window have focus. */
 body.is-blurred lumine-dock .pane .tab-bar .tab::before,
-lumine-dock .pane:not(.is-focused, :focus-within, :has(:focus)) .tab-bar .tab::before {
+lumine-dock .pane:not(.is-focused, :focus-within) .tab-bar .tab::before {
   display: none;
 }
 
