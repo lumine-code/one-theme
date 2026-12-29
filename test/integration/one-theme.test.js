@@ -218,6 +218,70 @@ describe("one-theme", () => {
     }
   });
 
+  it("reveals only the close glyph on focus, persistence and search display", async () => {
+    await lumine.packages.activatePackage("one-theme");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const mode of ["day", "night"]) {
+      await lumine.packages.activatePackage(`one-${mode}-ui`);
+      const host = document.createElement("div");
+      host.className = "close-icon-host";
+      host.style.cssText = "position: fixed; left: -2000px";
+      host.innerHTML =
+        '<button class="close-icon icon icon-x"></button><button class="icon icon-x"></button>';
+      attachToDOM(host);
+      try {
+        const button = host.firstChild;
+        const glyph = () => getComputedStyle(button, "::before");
+        const bounds = button.getBoundingClientRect().toJSON();
+        const check = (shown) => {
+          assert.equal(glyph().transitionDuration, reduced ? "0s" : shown ? "0.16s" : "0.08s");
+          for (const animation of button.getAnimations({ subtree: true })) animation.finish();
+          assert.equal(
+            glyph().transform,
+            shown ? "matrix(1, 0, 0, 1, 0, 0)" : "matrix(0, 0, 0, 0, 0, 0)",
+          );
+          assert.equal(getComputedStyle(button).transform, "none");
+          assert.deepEqual(button.getBoundingClientRect().toJSON(), bounds);
+        };
+        check(false);
+        button.focus();
+        check(true);
+        button.blur();
+        check(false);
+        host.classList.add("persistent");
+        check(true);
+        assert.equal(getComputedStyle(host.lastChild, "::before").transform, "none");
+
+        host.className = "";
+        button.classList.add("is-hidden");
+        check(false);
+        button.classList.remove("is-hidden");
+        check(true);
+        for (const control of host.children) control.classList.add("btn", "btn-default");
+        for (const property of ["backgroundColor", "backgroundImage", "borderColor"]) {
+          assert.equal(
+            getComputedStyle(button)[property],
+            getComputedStyle(host.lastChild)[property],
+          );
+        }
+
+        button.className = "close-icon icon-remove-close";
+        button.style.display = "none";
+        assert.equal(button.offsetWidth, 0);
+        button.style.display = "block";
+        assert.equal(glyph().transitionDuration, reduced ? "0s" : "0.16s");
+        const transitions = button.getAnimations({ subtree: true });
+        assert.deepEqual(
+          transitions.map((animation) => animation.transitionProperty),
+          reduced ? [] : ["transform"],
+        );
+      } finally {
+        host.remove();
+        await lumine.packages.deactivatePackage(`one-${mode}-ui`);
+      }
+    }
+  });
+
   it("gives shared dock close buttons the normal tab close surface and glyph size", async () => {
     await lumine.packages.activatePackage("one-theme");
     for (const mode of ["day", "night"]) {

@@ -39,6 +39,12 @@ A multi-theme entry can load a package-relative style directory before its own s
 
 `extends` accepts one `package-name::glob` string or an ordered list of them. Matches from each glob are sorted, then loaded in list order, followed by the entry's `styles` directories. This is ordinary CSS cascade order: the derived theme keeps only the declarations it needs to override. Extending styles does not activate the referenced package's JavaScript or add its theme class.
 
+## Close buttons
+
+Add `.close-icon` to an `.icon-x` or `.icon-remove-close` button to give the glyph the same entrance as a tab’s close button. The button keeps its background, hover feedback and full hit area. The package controls visibility, focus and pointer handling. One skips the transition when the user requests reduced motion.
+
+Buttons revealed from `display: none` need no other class. For a button that reserves space with `visibility: hidden`, toggle `.is-hidden` on the button. For an action revealed by hovering or focusing its parent, add `.close-icon-host` to that parent. A `.persistent` host keeps the glyph visible.
+
 ## Contributing
 
 Got ideas to make this package better, found a bug, or want to help add new features? Just drop your thoughts on GitHub. Any feedback is welcome!

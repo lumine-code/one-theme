@@ -1547,8 +1547,6 @@ lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
   border-radius: var(--ui-border-radius);
   background-color: inherit;
   overflow: hidden;
-  transform: scale(0);
-  transition: transform 0.08s;
 }
 
 .tab-bar .tab .close-icon:hover,
@@ -1572,11 +1570,31 @@ lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
   pointer-events: none;
 }
 
+/* Scale the whole button on tabs and just the glyph on other surfaces. */
+.tab-bar .tab .close-icon,
+.dock-tab-close > .close-icon,
+.close-icon-host:not(:hover, :focus-within, .persistent) > .close-icon::before,
+.close-icon.is-hidden::before {
+  transform: scale(0);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.08s;
+  }
+}
+
+.close-icon:where(.icon-x, .icon-remove-close)::before,
 .tab-bar .tab:is(:hover, .is-hovered) .close-icon,
 .tab-bar.icons-only:is(:hover, :focus-within) ~ .dock-tab-close > .close-icon,
 .dock-tab-close:is(:hover, :focus-visible) > .close-icon {
   transform: scale(1);
-  transition-duration: 0.16s;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.16s;
+  }
+}
+
+@starting-style {
+  .close-icon:is(.icon-x, .icon-remove-close)::before {
+    transform: scale(0);
+  }
 }
 
 /* Active/focused pane marker -------------- */
@@ -1935,10 +1953,7 @@ code {
   }
   lumine-panel.modal::before,
   lumine-text-editor:is([mini], [input]),
-  .tooltip.in,
-  .tab-bar .tab .close-icon,
-  .tab-bar .tab:is(:hover, .is-hovered) .close-icon,
-  .dock-tab-close > .close-icon {
+  .tooltip.in {
     transition: none;
   }
 }
