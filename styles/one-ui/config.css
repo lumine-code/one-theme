@@ -54,6 +54,38 @@ lumine-workspace[ui-tabsizing="minimum"] .tab-bar {
   }
 }
 
+/* The shared UI supplies the full left edge and the focus colors. */
+
+lumine-workspace[ui-tab-marker="inset-left"] {
+  .tab-bar:not(.icons-only) .tab .title {
+    margin-inline: max(12px, 0.66em);
+  }
+
+  lumine-pane.active .tab.active::before {
+    inset-block: max(2px, 50% - 8px);
+    left: 6px;
+    border-radius: 2px;
+  }
+
+  &[ui-tab-close-button="left"] .tab-bar .tab .close-icon {
+    left: max(10px, 0.5em);
+  }
+}
+
+lumine-workspace[ui-tab-marker="top"] lumine-pane.active .tab.active::before {
+  inset: 0 0 auto -1px;
+  width: auto;
+  height: 2px;
+}
+
+lumine-workspace[ui-tab-marker="short-top"] lumine-pane.active .tab.active::before {
+  inset: 0 0 auto;
+  margin-inline: auto;
+  width: min(40px, 75%);
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+}
+
 /* Tabs: close button position  ------------------------------ */
 
 lumine-workspace[ui-tab-close-button="left"] {

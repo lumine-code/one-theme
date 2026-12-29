@@ -25,6 +25,8 @@ describe("One pane item tab content connection", () => {
   });
 
   afterEach(async () => {
+    lumine.config.unset("one-theme.tabMarker");
+    lumine.config.unset("one-theme.tabCloseButton");
     for (const bar of bars) bar.remove();
     for (const mode of ["day", "night"]) {
       await lumine.packages.deactivatePackage(`one-${mode}-ui`);
@@ -33,6 +35,54 @@ describe("One pane item tab content connection", () => {
   });
 
   for (const mode of ["day", "night"]) {
+    it(`updates the selected tab marker in place in ${mode}`, async () => {
+      await lumine.packages.activatePackage(`one-${mode}-ui`);
+      lumine.config.set("one-theme.tabCloseButton", "Left");
+      const pane = lumine.workspace.getCenter().getActivePane().getElement();
+      const bar = document.createElement("ul");
+      bar.className = "tab-bar";
+      bar.setAttribute("location", "center");
+      bar.innerHTML = `
+        <li class="tab active"><div class="title">Document</div><button class="close-icon"></button></li>
+        <li class="tab"><div class="title">Other</div></li>
+      `;
+      pane.prepend(bar);
+      bars.push(bar);
+      const [tab, other] = bar.children;
+      const marker = () => getComputedStyle(tab, "::before");
+      const color = marker().backgroundColor;
+      assert.equal(marker().content, '""');
+      assert.equal(marker().left, "6px");
+      assert.equal(marker().width, "2px");
+      assert.equal(marker().height, "16px");
+      assert.ok(parseFloat(getComputedStyle(tab.querySelector(".title")).marginLeft) > 8);
+      assert.ok(parseFloat(getComputedStyle(tab.querySelector(".close-icon")).left) > 8);
+
+      lumine.config.set("one-theme.tabMarker", "top");
+      assert.equal(marker().top, "0px");
+      assert.equal(marker().height, "2px");
+      assert.equal(parseFloat(marker().width), tab.clientWidth + 1);
+
+      lumine.config.set("one-theme.tabMarker", "short-top");
+      assert.equal(marker().width, "40px");
+      assert.equal(marker().height, "2px");
+      assert.equal(marker().top, "0px");
+      assert.equal(marker().marginLeft, marker().marginRight);
+
+      lumine.config.set("one-theme.tabMarker", "left");
+      assert.equal(marker().left, "-1px");
+      assert.equal(marker().width, "2px");
+      assert.equal(parseFloat(marker().height), tab.clientHeight);
+      assert.equal(marker().backgroundColor, color);
+      assert.equal(getComputedStyle(other, "::before").content, "none");
+
+      lumine.config.unset("one-theme.tabMarker");
+      tab.classList.remove("active");
+      other.classList.add("active");
+      assert.equal(marker().content, "none");
+      assert.equal(getComputedStyle(other, "::before").left, "6px");
+    });
+
     it(`closes only a standard tab whose active item root opts in in ${mode}`, async () => {
       await lumine.packages.activatePackage(`one-${mode}-ui`);
       for (const [location, container] of Object.entries({

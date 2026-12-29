@@ -93,6 +93,30 @@
       ],
       "default": "Even"
     },
+    "tabMarker": {
+      "title": "Tab Marker",
+      "description": "Choose how One marks the selected tab in the active pane.",
+      "type": "string",
+      "enum": [
+        {
+          "value": "inset-left",
+          "description": "Inset left"
+        },
+        {
+          "value": "top",
+          "description": "Top edge"
+        },
+        {
+          "value": "short-top",
+          "description": "Short top line"
+        },
+        {
+          "value": "left",
+          "description": "Left edge"
+        }
+      ],
+      "default": "inset-left"
+    },
     "tabCloseButton": {
       "title": "Tab Close Button",
       "description": "Choose the position of the close button shown in tabs.",

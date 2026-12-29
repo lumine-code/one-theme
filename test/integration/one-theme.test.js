@@ -88,6 +88,7 @@ function contrastRatio(foreground, background, backdrop) {
 describe("one-theme", () => {
   afterEach(async () => {
     lumine.config.unset("one-theme.tabSizing");
+    lumine.config.unset("one-theme.tabMarker");
     lumine.config.unset("one-theme.tabCloseButton");
     lumine.config.unset("one-theme.hideDockButtons");
     await lumine.packages.deactivatePackage("one-day-ui");
@@ -103,12 +104,16 @@ describe("one-theme", () => {
 
     // Defaults.
     assert.equal(workspace.getAttribute("ui-tabsizing"), "even");
+    assert.equal(workspace.getAttribute("ui-tab-marker"), "inset-left");
     assert.equal(workspace.hasAttribute("ui-tab-close-button"), false);
     assert.equal(workspace.hasAttribute("ui-dock-buttons"), false);
 
     // Changing a setting updates the matching attribute.
     lumine.config.set("one-theme.tabSizing", "Maximum");
     assert.equal(workspace.getAttribute("ui-tabsizing"), "maximum");
+
+    lumine.config.set("one-theme.tabMarker", "top");
+    assert.equal(workspace.getAttribute("ui-tab-marker"), "top");
 
     lumine.config.set("one-theme.tabCloseButton", "Left");
     assert.equal(workspace.getAttribute("ui-tab-close-button"), "left");
@@ -117,6 +122,7 @@ describe("one-theme", () => {
     assert.equal(workspace.getAttribute("ui-dock-buttons"), "hidden");
 
     assert.equal(root.hasAttribute("ui-tabsizing"), false);
+    assert.equal(root.hasAttribute("ui-tab-marker"), false);
     assert.equal(root.hasAttribute("ui-tab-close-button"), false);
     assert.equal(root.hasAttribute("ui-dock-buttons"), false);
   });
@@ -130,6 +136,7 @@ describe("one-theme", () => {
 
     await lumine.packages.deactivatePackage("one-theme");
     assert.equal(workspace.hasAttribute("ui-tabsizing"), false);
+    assert.equal(workspace.hasAttribute("ui-tab-marker"), false);
     assert.equal(workspace.hasAttribute("ui-tab-close-button"), false);
     assert.equal(workspace.hasAttribute("ui-dock-buttons"), false);
   });

@@ -9,6 +9,7 @@ Fork of [pulsar-edit/pulsar](https://github.com/pulsar-edit/pulsar) (`packages/o
 - **Four themes**: provides `one-day-ui`, `one-day-syntax`, `one-night-ui`, and `one-night-syntax` as independently selectable themes.
 - **CSS custom properties**: each theme defines its palette as CSS custom properties in a `variables.css`, the source of truth for the theme variable contract.
 - **Shared syntax rules**: both syntax themes load the same scope-to-color stylesheets, so day and night differ only in their palettes.
+- **Tab marker**: choose Inset left (default), Top edge, Short top line or Left edge in One’s Tab Marker setting.
 - **Mix and match**: any theme can be paired with a community counterpart, e.g. `one-night-ui` with a third-party syntax theme.
 - **Reusable foundation**: other bundled themes can load the shared UI or syntax styles first and keep only their overrides locally.
 
