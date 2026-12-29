@@ -1570,14 +1570,39 @@ lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
   pointer-events: none;
 }
 
+/* Keep the glyph painted until it has shrunk, even when its button or
+   enclosing action strip would otherwise disappear on the first frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .close-icon,
+  .close-icon-host {
+    --_close-icon-exit: 80ms;
+  }
+
+  .close-icon-host:not(:hover, :focus-within, .persistent) {
+    &,
+    > .close-icon {
+      transition: opacity 0s var(--_close-icon-exit);
+    }
+  }
+
+  .close-icon-host:not(:hover, :focus-within, .persistent) > .close-icon.icon-remove-close,
+  .close-icon[hidden],
+  .close-icon.is-hidden {
+    interactivity: inert;
+    transition:
+      display var(--_close-icon-exit) allow-discrete,
+      visibility 0s var(--_close-icon-exit);
+  }
+}
+
 /* Scale the whole button on tabs and just the glyph on other surfaces. */
 .tab-bar .tab .close-icon,
 .dock-tab-close > .close-icon,
 .close-icon-host:not(:hover, :focus-within, .persistent) > .close-icon::before,
-.close-icon.is-hidden::before {
+.close-icon:is(.is-hidden, [hidden])::before {
   transform: scale(0);
   @media (prefers-reduced-motion: no-preference) {
-    transition: transform 0.08s;
+    transition: transform var(--_close-icon-exit);
   }
 }
 

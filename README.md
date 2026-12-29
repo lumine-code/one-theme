@@ -41,9 +41,9 @@ A multi-theme entry can load a package-relative style directory before its own s
 
 ## Close buttons
 
-Add `.close-icon` to an `.icon-x` or `.icon-remove-close` button to give the glyph the same entrance as a tab’s close button. The button keeps its background, hover feedback and full hit area. The package controls visibility, focus and pointer handling. One skips the transition when the user requests reduced motion.
+Add `.close-icon` to an `.icon-x` or `.icon-remove-close` button to give the glyph the same 160 ms entrance and 80 ms exit as a tab’s close button. The button keeps its background, hover feedback and full hit area. One skips both transitions when the user requests reduced motion.
 
-Buttons revealed from `display: none` need no other class. For a button that reserves space with `visibility: hidden`, toggle `.is-hidden` on the button. For an action revealed by hovering or focusing its parent, add `.close-icon-host` to that parent. A `.persistent` host keeps the glyph visible.
+For an action revealed by hovering or focusing its parent, add `.close-icon-host` to that parent. A `.persistent` host keeps the glyph visible. Use `.icon-remove-close` for search actions hidden with `display: none` and `.icon-x` for controls hidden with opacity. For a button shown when a field has text, toggle `hidden` or use `.is-hidden` with `visibility: hidden` to reserve space.
 
 ## Contributing
 

@@ -282,6 +282,58 @@ describe("one-theme", () => {
     }
   });
 
+  it("keeps the X visible through the last part of its exit", async () => {
+    await lumine.packages.activatePackage("one-theme");
+    await lumine.packages.activatePackage("one-day-ui");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const kind of ["button opacity", "host opacity", "display", "hidden", "visibility"]) {
+      const host = document.createElement("div");
+      host.style.cssText = "position: fixed; left: -2000px";
+      const button = document.createElement("button");
+      button.className = kind === "display" ? "close-icon icon-remove-close" : "close-icon icon-x";
+      if (kind !== "hidden" && kind !== "visibility") host.className = "close-icon-host persistent";
+      host.append(button);
+      attachToDOM(host);
+      try {
+        const transitions = () => host.getAnimations({ subtree: true });
+        for (const animation of transitions()) animation.finish();
+        const painted = () =>
+          button.offsetWidth > 0 &&
+          getComputedStyle(button).visibility === "visible" &&
+          getComputedStyle(button).opacity === "1" &&
+          getComputedStyle(host).opacity === "1";
+        assert.ok(painted(), kind);
+        host.classList.remove("persistent");
+        if (kind === "button opacity") button.style.opacity = "0";
+        if (kind === "host opacity") host.style.opacity = "0";
+        if (kind === "display") button.style.display = "none";
+        if (kind === "hidden") button.hidden = true;
+        if (kind === "visibility") {
+          button.classList.add("is-hidden");
+          button.style.visibility = "hidden";
+        }
+        const exit = transitions();
+        if (reduced) {
+          assert.equal(exit.length, 0, kind);
+        } else {
+          for (const animation of exit) {
+            animation.pause();
+            animation.currentTime = 40;
+          }
+          assert.ok(painted(), kind);
+          const scale = new DOMMatrix(getComputedStyle(button, "::before").transform).a;
+          assert.ok(scale > 0 && scale < 1, kind);
+          if (!kind.endsWith("opacity"))
+            assert.equal(getComputedStyle(button).interactivity, "inert");
+          for (const animation of exit) animation.finish();
+        }
+        assert.equal(painted(), false, kind);
+      } finally {
+        host.remove();
+      }
+    }
+  });
+
   it("gives shared dock close buttons the normal tab close surface and glyph size", async () => {
     await lumine.packages.activatePackage("one-theme");
     for (const mode of ["day", "night"]) {
