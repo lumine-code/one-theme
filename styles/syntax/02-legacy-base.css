@@ -6,11 +6,9 @@
  * loads after these rules.
  */
 
-/* Language syntax highlighting */
+/* Keep only legacy mappings that 04-base.css does not already supply. */
 
 .syntax--comment {
-  color: var(--syntax-color-comment);
-
   .syntax--markup.syntax--link {
     color: var(--syntax-color-comment);
   }
@@ -27,18 +25,12 @@
 }
 
 .syntax--keyword {
-  color: var(--syntax-color-keyword);
-
   &.syntax--control {
     color: var(--syntax-color-keyword);
 
     &.syntax--import {
       color: var(--syntax-color-import);
     }
-  }
-
-  &.syntax--operator {
-    color: var(--syntax-color-keyword);
   }
 
   &.syntax--other.syntax--special-method {
@@ -69,14 +61,8 @@
 }
 
 .syntax--constant {
-  color: var(--syntax-color-constant);
-
   &.syntax--variable {
     color: var(--syntax-color-constant);
-  }
-
-  &.syntax--character.syntax--escape {
-    color: var(--hue-1);
   }
 
   &.syntax--numeric {
@@ -117,16 +103,12 @@
 }
 
 .syntax--string {
-  color: var(--syntax-color-string);
-
   > .syntax--source,
   .syntax--embedded {
     color: var(--mono-1);
   }
 
   &.syntax--regexp {
-    color: var(--hue-1);
-
     .syntax--source.syntax--ruby.syntax--embedded {
       color: var(--hue-6-2);
     }
@@ -295,46 +277,10 @@
 /* Languages ------------------------------------------------- */
 
 .syntax--markup {
-  &.syntax--bold {
-    color: var(--hue-6);
-    font-weight: bold;
-  }
-
-  &.syntax--changed {
-    color: var(--hue-3);
-  }
-
-  &.syntax--deleted {
-    color: var(--hue-5);
-  }
-
-  &.syntax--italic {
-    color: var(--hue-3);
-    font-style: italic;
-  }
-
   &.syntax--heading {
-    color: var(--hue-5);
-
     .syntax--punctuation.syntax--definition.syntax--heading {
       color: var(--hue-5);
     }
-  }
-
-  &.syntax--link {
-    color: var(--hue-1);
-  }
-
-  &.syntax--inserted {
-    color: var(--hue-4);
-  }
-
-  &.syntax--quote {
-    color: var(--hue-6);
-  }
-
-  &.syntax--raw {
-    color: var(--hue-4);
   }
 
   /*

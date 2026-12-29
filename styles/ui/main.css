@@ -1,12 +1,4 @@
 /* 01-lumine.css */
-* {
-  box-sizing: border-box;
-}
-
-html {
-  font-size: var(--ui-font-size);
-}
-
 lumine-workspace {
   background-color: var(--app-background-color);
 }
@@ -194,11 +186,6 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
   &.selected:hover {
     background: hsl(from var(--accent-background-color) h calc(s + 20) calc(l - 10));
   }
-  &:focus-visible {
-    outline: none;
-    border-color: var(--accent-indicator-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
-  }
 
   :where(.theme-one-day-ui) & {
     border-color: transparent; /* hide border on light backgrounds */
@@ -209,6 +196,7 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
     color: var(--accent-foreground-color);
   }
   &:focus-visible {
+    outline: none;
     border-color: transparent;
     background-clip: padding-box;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
@@ -240,11 +228,6 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
     background: hsl(from var(--background-color-info) h s calc(l - 4));
     box-shadow: none;
   }
-  &:focus-visible {
-    outline: none;
-    border-color: var(--accent-indicator-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
-  }
 
   :where(.theme-one-day-ui) & {
     border-color: transparent; /* hide border on light backgrounds */
@@ -255,6 +238,7 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
     color: var(--text-color-on-info);
   }
   &:focus-visible {
+    outline: none;
     border-color: transparent;
     background-clip: padding-box;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
@@ -286,11 +270,6 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
     background: hsl(from var(--background-color-success) h s calc(l - 4));
     box-shadow: none;
   }
-  &:focus-visible {
-    outline: none;
-    border-color: var(--accent-indicator-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
-  }
 
   :where(.theme-one-day-ui) & {
     border-color: transparent; /* hide border on light backgrounds */
@@ -301,6 +280,7 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
     color: var(--text-color-on-success);
   }
   &:focus-visible {
+    outline: none;
     border-color: transparent;
     background-clip: padding-box;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
@@ -332,11 +312,6 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
     background: hsl(from var(--background-color-warning) h s calc(l - 4));
     box-shadow: none;
   }
-  &:focus-visible {
-    outline: none;
-    border-color: var(--accent-indicator-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
-  }
 
   :where(.theme-one-day-ui) & {
     border-color: transparent; /* hide border on light backgrounds */
@@ -347,6 +322,7 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
     color: var(--text-color-on-warning);
   }
   &:focus-visible {
+    outline: none;
     border-color: transparent;
     background-clip: padding-box;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
@@ -385,11 +361,6 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
     background: hsl(from var(--background-color-error) h s calc(l - 4));
     box-shadow: none;
   }
-  &:focus-visible {
-    outline: none;
-    border-color: var(--accent-indicator-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
-  }
 
   :where(.theme-one-day-ui) & {
     border-color: transparent; /* hide border on light backgrounds */
@@ -400,6 +371,7 @@ lumine-text-editor .lumine-scrollbar.horizontal:not(.is-dragging) > .scrollbar-t
     color: var(--text-color-on-error);
   }
   &:focus-visible {
+    outline: none;
     border-color: transparent;
     background-clip: padding-box;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-indicator-color) 30%, transparent);
@@ -1106,9 +1078,6 @@ lumine-pane-axis.pane-column:last-child > lumine-pane {
 /* 13-progress.css */
 /* Spinner ---------------------- */
 
-/* @spinner-duration: 1.2s — constant, inlined as literals (1.2s / 0.6s delay).
-   .loading-spinner(@size) mixin expanded per size class below. */
-
 .loading-spinner-tiny,
 .loading-spinner-small,
 .loading-spinner-medium,
@@ -1116,14 +1085,10 @@ lumine-pane-axis.pane-column:last-child > lumine-pane {
   /* Rotating square bounds must not enlarge an ancestor's scrollable area.
      The visible circular rings already fit inside the spinner's fixed size. */
   overflow: clip;
-}
-
-.loading-spinner-tiny {
   position: relative;
   display: block;
   width: 1em;
   height: 1em;
-  font-size: 16px;
   background: radial-gradient(var(--accent-indicator-color) 0.1em, transparent 0.11em);
 
   &::before,
@@ -1133,13 +1098,12 @@ lumine-pane-axis.pane-column:last-child > lumine-pane {
     z-index: 10; /* prevent sibling elements from getting their own layers */
     top: 0;
     left: 0;
-    border-radius: 1em;
     width: inherit;
     height: inherit;
     border-radius: 1em;
     border: 2px solid;
-    -webkit-animation: spinner-animation 1.2s infinite;
-    -webkit-animation-fill-mode: backwards;
+    animation: spinner-animation 1.2s infinite;
+    animation-fill-mode: backwards;
   }
   &::before {
     border-color: var(--accent-indicator-color) transparent transparent transparent;
@@ -1147,12 +1111,16 @@ lumine-pane-axis.pane-column:last-child > lumine-pane {
   &::after {
     border-color: transparent hsl(from var(--accent-indicator-color) h s calc(l + 15)) transparent
       transparent;
-    -webkit-animation-delay: 0.6s;
+    animation-delay: 0.6s;
   }
 
   &.inline-block {
     display: inline-block;
   }
+}
+
+.loading-spinner-tiny {
+  font-size: 16px;
 
   &::before,
   &::after {
@@ -1160,122 +1128,23 @@ lumine-pane-axis.pane-column:last-child > lumine-pane {
   }
 }
 .loading-spinner-small {
-  position: relative;
-  display: block;
-  width: 1em;
-  height: 1em;
   font-size: 32px;
-  background: radial-gradient(var(--accent-indicator-color) 0.1em, transparent 0.11em);
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    z-index: 10; /* prevent sibling elements from getting their own layers */
-    top: 0;
-    left: 0;
-    border-radius: 1em;
-    width: inherit;
-    height: inherit;
-    border-radius: 1em;
-    border: 2px solid;
-    -webkit-animation: spinner-animation 1.2s infinite;
-    -webkit-animation-fill-mode: backwards;
-  }
-  &::before {
-    border-color: var(--accent-indicator-color) transparent transparent transparent;
-  }
-  &::after {
-    border-color: transparent hsl(from var(--accent-indicator-color) h s calc(l + 15)) transparent
-      transparent;
-    -webkit-animation-delay: 0.6s;
-  }
-
-  &.inline-block {
-    display: inline-block;
-  }
 }
 .loading-spinner-medium {
-  position: relative;
-  display: block;
-  width: 1em;
-  height: 1em;
   font-size: 48px;
-  background: radial-gradient(var(--accent-indicator-color) 0.1em, transparent 0.11em);
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    z-index: 10; /* prevent sibling elements from getting their own layers */
-    top: 0;
-    left: 0;
-    border-radius: 1em;
-    width: inherit;
-    height: inherit;
-    border-radius: 1em;
-    border: 2px solid;
-    -webkit-animation: spinner-animation 1.2s infinite;
-    -webkit-animation-fill-mode: backwards;
-  }
-  &::before {
-    border-color: var(--accent-indicator-color) transparent transparent transparent;
-  }
-  &::after {
-    border-color: transparent hsl(from var(--accent-indicator-color) h s calc(l + 15)) transparent
-      transparent;
-    -webkit-animation-delay: 0.6s;
-  }
-
-  &.inline-block {
-    display: inline-block;
-  }
 }
 .loading-spinner-large {
-  position: relative;
-  display: block;
-  width: 1em;
-  height: 1em;
   font-size: 64px;
-  background: radial-gradient(var(--accent-indicator-color) 0.1em, transparent 0.11em);
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    z-index: 10; /* prevent sibling elements from getting their own layers */
-    top: 0;
-    left: 0;
-    border-radius: 1em;
-    width: inherit;
-    height: inherit;
-    border-radius: 1em;
-    border: 2px solid;
-    -webkit-animation: spinner-animation 1.2s infinite;
-    -webkit-animation-fill-mode: backwards;
-  }
-  &::before {
-    border-color: var(--accent-indicator-color) transparent transparent transparent;
-  }
-  &::after {
-    border-color: transparent hsl(from var(--accent-indicator-color) h s calc(l + 15)) transparent
-      transparent;
-    -webkit-animation-delay: 0.6s;
-  }
-
-  &.inline-block {
-    display: inline-block;
-  }
 }
 
-@-webkit-keyframes spinner-animation {
+@keyframes spinner-animation {
   0% {
     transform: rotateZ(0deg);
-    -webkit-animation-timing-function: cubic-bezier(0, 0, 0.8, 0.2);
+    animation-timing-function: cubic-bezier(0, 0, 0.8, 0.2);
   }
   50% {
     transform: rotateZ(180deg);
-    -webkit-animation-timing-function: cubic-bezier(0.2, 0.8, 1, 1);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 1, 1);
   }
   100% {
     transform: rotateZ(360deg);
@@ -1521,8 +1390,11 @@ progress {
   initial-value: open;
 }
 
-lumine-pane {
+/* Query only the strip. A pane-wide style query walks the active editor
+   whenever an item switches between an open and a closed edge. */
+lumine-pane > .tab-bar {
   container-name: one-pane;
+  --one-tab-edge: inherit;
 }
 
 lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
@@ -1641,20 +1513,32 @@ lumine-pane.active {
     background: var(--pane-active-indicator-color);
   }
 }
-body:not(.is-blurred) .pane:is(.is-focused, :focus-within) {
-  .tab.active:before {
+/* Focus can move through several controls during a pane switch. Keep the
+   state on the strip so only its marker and selected icon depend on it. */
+@property --one-tab-focus {
+  syntax: "*";
+  inherits: false;
+  initial-value: inactive;
+}
+
+body:not(.is-blurred) .pane:is(.is-focused, :focus-within) > .tab-bar {
+  --one-tab-focus: active;
+}
+
+@container one-pane style(--one-tab-focus: active) {
+  lumine-pane.pane > .tab-bar .tab.active::before {
     background: var(--accent-indicator-color);
   }
 
-  > .tab-bar.icons-only .tab.active .title {
+  lumine-pane.pane > .tab-bar.icons-only .tab.active .title {
     color: var(--accent-indicator-color);
   }
 }
 
-/* Docks mark only the selected tab whose pane and window have focus. */
-body.is-blurred lumine-dock .pane .tab-bar .tab::before,
-lumine-dock .pane:not(.is-focused, :focus-within) .tab-bar .tab::before {
-  display: none;
+@container one-pane style(--one-tab-focus: inactive) {
+  lumine-dock .pane > .tab-bar .tab::before {
+    display: none;
+  }
 }
 
 /* Custom tabs -------------- */
