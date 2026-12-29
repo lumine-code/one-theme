@@ -35,6 +35,44 @@ describe("One pane item tab content connection", () => {
   });
 
   for (const mode of ["day", "night"]) {
+    it(`distinguishes leading and trailing drop markers in both directions in ${mode}`, async (t) => {
+      await lumine.packages.activatePackage(`one-${mode}-ui`);
+      // Tabs supplies the two generated boxes. The theme owns their shape.
+      const sheet = lumine.styles.addStyleSheet(
+        '.tab-bar .placeholder::before, .tab-bar .placeholder::after { content: ""; position: absolute; }',
+      );
+      t.after(() => sheet.dispose());
+      const pane = lumine.workspace.getCenter().getActivePane().getElement();
+      const bar = document.createElement("ul");
+      bar.className = "tab-bar";
+      bar.innerHTML = '<li class="tab">Document</li><li class="placeholder"></li>';
+      pane.prepend(bar);
+      bars.push(bar);
+      const marker = bar.lastElementChild;
+      const arrow = () => getComputedStyle(marker, "::after");
+      const accent = resolvedColor(bar, "var(--accent-indicator-color)");
+      for (const direction of ["ltr", "rtl"]) {
+        bar.style.direction = direction;
+        marker.dataset.dropEdge = "before";
+        assert.equal(arrow().content, '""');
+        assert.notEqual(arrow().transform, "none");
+        assert.equal(arrow().marginInlineStart, "-3px");
+        marker.dataset.dropEdge = "after";
+        assert.equal(arrow().transform, "none");
+        assert.equal(arrow().marginInlineStart, "-10px");
+        assert.equal(arrow().borderInlineEndColor, accent);
+        assert.equal(arrow().borderInlineStartColor, "rgba(0, 0, 0, 0)");
+        assert.equal(getComputedStyle(marker, "::before").marginInlineStart, "-2px");
+
+        // Earlier tab bars exposed the edge through the marker's DOM order.
+        delete marker.dataset.dropEdge;
+        assert.equal(arrow().transform, "none");
+        bar.prepend(marker);
+        assert.notEqual(arrow().transform, "none");
+        bar.append(marker);
+      }
+    });
+
     it(`updates the selected tab marker in place in ${mode}`, async () => {
       await lumine.packages.activatePackage(`one-${mode}-ui`);
       lumine.config.set("one-theme.tabCloseButton", "Left");

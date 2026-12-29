@@ -1477,21 +1477,25 @@ progress {
     &:after {
       z-index: 0;
       top: calc(var(--ui-tab-height) / 2);
-      margin: -4px 0 0 -3px;
+      margin: -4px 0 0;
+      margin-inline-start: -3px;
       border-radius: 0;
       border: 4px solid var(--accent-indicator-color);
       transform: rotate(45deg);
       background: transparent;
     }
 
-    &:last-child {
+    /* Anchored markers stay mounted at the end of the strip. Older
+       strips move their marker to the actual insertion point. */
+    &:is([data-drop-edge="after"], :last-child:not([data-drop-edge])) {
       &:before {
-        margin-left: -2px;
+        margin-inline-start: -2px;
       }
       &:after {
         transform: none;
-        margin-left: -10px;
-        border-color: transparent var(--accent-indicator-color) transparent transparent;
+        margin-inline-start: -10px;
+        border-color: transparent;
+        border-inline-end-color: var(--accent-indicator-color);
       }
     }
   }
