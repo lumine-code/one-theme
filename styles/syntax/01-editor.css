@@ -30,6 +30,15 @@ lumine-text-editor {
 
   .cursor {
     border-left: 2px solid var(--syntax-cursor-color);
+    /* The default transition-property is all. A zero duration alone can
+       leave a fade towards the same final opacity running after input. */
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cursors.is-blinking > .cursor {
+      transition: opacity 200ms ease-in-out;
+    }
   }
 
   .selection .region {

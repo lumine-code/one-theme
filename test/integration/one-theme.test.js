@@ -928,7 +928,7 @@ describe("one-theme", () => {
     }
   });
 
-  it("shows the caret immediately when typing interrupts a blink", async () => {
+  it("fades only idle carets and shows them immediately when a blink is interrupted", async () => {
     await lumine.packages.activatePackage("one-theme");
     for (const theme of ["one-day-syntax", "one-night-syntax"]) {
       await lumine.packages.activatePackage(theme);
@@ -945,11 +945,39 @@ describe("one-theme", () => {
         assert.ok(caret?.getBoundingClientRect().height > 0);
         assert.equal(getComputedStyle(caret).opacity, "1");
         const cursors = caret.closest(".cursors");
-        cursors.classList.add("blink-off");
-        assert.equal(getComputedStyle(caret).opacity, "0");
-        cursors.classList.remove("blink-off");
+        const transition = () =>
+          caret.getAnimations().find((a) => a.transitionProperty === "opacity");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // Drive the CSS states directly so the theme also works with editors
+        // that only publish blink-off and never opt into the transition.
+        cursors.classList.add("is-blinking", "blink-off");
+        if (reduced) {
+          assert.equal(getComputedStyle(caret).opacity, "0");
+          assert.equal(transition(), undefined);
+        } else {
+          const sampleFade = (animation, rising) => {
+            assert.ok(animation);
+            assert.equal(animation.effect.getTiming().duration, 200);
+            animation.pause();
+            for (const ms of [50, 100, 150]) {
+              animation.currentTime = ms;
+              const opacity = Number(getComputedStyle(caret).opacity);
+              const progress = rising ? opacity : 1 - opacity;
+              if (ms === 50) assert.ok(progress > 0 && progress < 0.25);
+              if (ms === 100) assertClose(progress, 0.5, 2);
+              if (ms === 150) assert.ok(progress > 0.75 && progress < 1);
+            }
+          };
+          const fade = transition();
+          sampleFade(fade, false);
+          fade.finish();
+          assert.equal(getComputedStyle(caret).opacity, "0");
+          cursors.classList.remove("blink-off");
+          sampleFade(transition(), true);
+        }
+        cursors.classList.remove("is-blinking", "blink-off");
         assert.equal(getComputedStyle(caret).opacity, "1");
-        assert.ok(!caret.getAnimations().some((a) => a.transitionProperty === "opacity"));
+        assert.equal(transition(), undefined);
       } finally {
         editor.destroy();
         element.remove();
