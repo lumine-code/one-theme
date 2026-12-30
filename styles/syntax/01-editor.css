@@ -30,7 +30,6 @@ lumine-text-editor {
 
   .cursor {
     border-left: 2px solid var(--syntax-cursor-color);
-    transition: opacity 0.5s;
   }
 
   .selection .region {

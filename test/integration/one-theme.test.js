@@ -928,6 +928,36 @@ describe("one-theme", () => {
     }
   });
 
+  it("shows the caret immediately when typing interrupts a blink", async () => {
+    await lumine.packages.activatePackage("one-theme");
+    for (const theme of ["one-day-syntax", "one-night-syntax"]) {
+      await lumine.packages.activatePackage(theme);
+      const element = document.createElement("lumine-text-editor");
+      element.style.cssText = "width:400px;height:120px";
+      document.body.appendChild(element);
+      const editor = element.getModel();
+      try {
+        element.setUpdatedSynchronously(true);
+        element.focus();
+        editor.setText("abc");
+        editor.setCursorBufferPosition([0, 1]);
+        const caret = element.querySelector(".cursor");
+        assert.ok(caret?.getBoundingClientRect().height > 0);
+        assert.equal(getComputedStyle(caret).opacity, "1");
+        const cursors = caret.closest(".cursors");
+        cursors.classList.add("blink-off");
+        assert.equal(getComputedStyle(caret).opacity, "0");
+        cursors.classList.remove("blink-off");
+        assert.equal(getComputedStyle(caret).opacity, "1");
+        assert.ok(!caret.getAnimations().some((a) => a.transitionProperty === "opacity"));
+      } finally {
+        editor.destroy();
+        element.remove();
+        await lumine.packages.deactivatePackage(theme);
+      }
+    }
+  });
+
   it("overlays the cursor tint without replacing decoration backgrounds", async () => {
     await lumine.packages.activatePackage("one-theme");
     const decorationStyles = lumine.styles.addStyleSheet(
