@@ -243,10 +243,8 @@ describe("one-theme", () => {
         const check = (shown) => {
           assert.equal(glyph().transitionDuration, reduced ? "0s" : shown ? "0.16s" : "0.08s");
           for (const animation of button.getAnimations({ subtree: true })) animation.finish();
-          assert.equal(
-            glyph().transform,
-            shown ? "matrix(1, 0, 0, 1, 0, 0)" : "matrix(0, 0, 0, 0, 0, 0)",
-          );
+          assert.equal(glyph().opacity, shown ? "1" : "0");
+          assert.equal(glyph().transform, "none");
           assert.equal(getComputedStyle(button).transform, "none");
           assert.deepEqual(button.getBoundingClientRect().toJSON(), bounds);
         };
@@ -280,7 +278,7 @@ describe("one-theme", () => {
         const transitions = button.getAnimations({ subtree: true });
         assert.deepEqual(
           transitions.map((animation) => animation.transitionProperty),
-          reduced ? [] : ["transform"],
+          reduced ? [] : ["opacity"],
         );
       } finally {
         host.remove();
@@ -328,8 +326,8 @@ describe("one-theme", () => {
             animation.currentTime = 40;
           }
           assert.ok(painted(), kind);
-          const scale = new DOMMatrix(getComputedStyle(button, "::before").transform).a;
-          assert.ok(scale > 0 && scale < 1, kind);
+          const opacity = Number(getComputedStyle(button, "::before").opacity);
+          assert.ok(opacity > 0 && opacity < 1, kind);
           if (!kind.endsWith("opacity"))
             assert.equal(getComputedStyle(button).interactivity, "inert");
           for (const animation of exit) animation.finish();

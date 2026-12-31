@@ -1470,7 +1470,7 @@ lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
   pointer-events: none;
 }
 
-/* Keep the glyph painted until it has shrunk, even when its button or
+/* Keep the glyph painted until it has faded, even when its button or
    enclosing action strip would otherwise disappear on the first frame. */
 @media (prefers-reduced-motion: no-preference) {
   .close-icon,
@@ -1495,18 +1495,15 @@ lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
   }
 }
 
-/* Scale the whole button on tabs and just the glyph on other surfaces. */
+/* Tabs animate the button. Other surfaces keep Core's glyph geometry. */
 .tab-bar .tab .close-icon,
-.dock-tab-close > .close-icon,
-.close-icon-host:not(:hover, :focus-within, .persistent) > .close-icon::before,
-.close-icon:is(.is-hidden, [hidden])::before {
+.dock-tab-close > .close-icon {
   transform: scale(0);
   @media (prefers-reduced-motion: no-preference) {
     transition: transform var(--_close-icon-exit);
   }
 }
 
-.close-icon:where(.icon-x, .icon-remove-close)::before,
 .tab-bar .tab:is(:hover, .is-hovered) .close-icon,
 .tab-bar.icons-only:is(:hover, :focus-within) ~ .dock-tab-close > .close-icon,
 .dock-tab-close:is(:hover, :focus-visible) > .close-icon {
@@ -1516,9 +1513,21 @@ lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
   }
 }
 
-@starting-style {
-  .close-icon:is(.icon-x, .icon-remove-close)::before {
-    transform: scale(0);
+.close-icon:where(.icon-x, .icon-remove-close)::before {
+  opacity: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 0.16s;
+  }
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.close-icon-host:not(:hover, :focus-within, .persistent) > .close-icon::before,
+.close-icon:is(.is-hidden, [hidden])::before {
+  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--_close-icon-exit);
   }
 }
 
