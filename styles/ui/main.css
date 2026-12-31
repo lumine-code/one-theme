@@ -1470,7 +1470,7 @@ lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
   pointer-events: none;
 }
 
-/* Keep the glyph painted until it has faded, even when its button or
+/* Keep the glyph painted until it has shrunk, even when its button or
    enclosing action strip would otherwise disappear on the first frame. */
 @media (prefers-reduced-motion: no-preference) {
   .close-icon,
@@ -1514,20 +1514,20 @@ lumine-pane:has(> .item-views > [data-active-pane-item].tab-content-separated) {
 }
 
 .close-icon:where(.icon-x, .icon-remove-close)::before {
-  opacity: 1;
+  --_close-icon-visible: 1;
   @media (prefers-reduced-motion: no-preference) {
-    transition: opacity 0.16s;
+    transition: transform 0.16s;
   }
   @starting-style {
-    opacity: 0;
+    --_close-icon-visible: 0;
   }
 }
 
 .close-icon-host:not(:hover, :focus-within, .persistent) > .close-icon::before,
 .close-icon:is(.is-hidden, [hidden])::before {
-  opacity: 0;
+  --_close-icon-visible: 0;
   @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--_close-icon-exit);
+    transition: transform var(--_close-icon-exit);
   }
 }
 
