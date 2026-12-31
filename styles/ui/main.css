@@ -1228,6 +1228,30 @@ progress {
   }
 }
 
+/* Dock contents and inactive pane items can keep their layout while hidden.
+   Release the moving layers until both the dock and the item are visible. */
+:where(.lumine-dock-content-wrapper[inert], [data-pane-layout-inactive]) {
+  :is(
+    .loading-spinner-tiny,
+    .loading-spinner-small,
+    .loading-spinner-medium,
+    .loading-spinner-large
+  ) {
+    &::before,
+    &::after {
+      animation: none;
+    }
+  }
+
+  progress:indeterminate {
+    will-change: auto;
+
+    &::before {
+      animation: none;
+    }
+  }
+}
+
 /* 14-tabs.css */
 /* Tabs */
 

@@ -2,6 +2,58 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("loading spinners", () => {
   for (const theme of ["one-day-ui", "one-night-ui"]) {
+    it(`releases progress and spinner animations inside retained surfaces in ${theme}`, async () => {
+      await lumine.packages.activatePackage("one-theme");
+      await lumine.packages.activatePackage(theme);
+      const dock = document.createElement("div");
+      dock.className = "lumine-dock-content-wrapper";
+      dock.style.cssText = "position:fixed;top:0;left:0;width:400px;height:140px";
+      const item = document.createElement("div");
+      const spinner = document.createElement("span");
+      spinner.className = "loading-spinner-small";
+      const progress = document.createElement("progress");
+      const sibling = progress.cloneNode();
+      item.append(spinner, progress);
+      dock.append(item, sibling);
+      document.body.appendChild(dock);
+      try {
+        const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const check = (active) => {
+          assert.ok(progress.getBoundingClientRect().width > 0);
+          assert.equal(spinner.getBoundingClientRect().height, 32);
+          const animated = motion && active;
+          const names = item
+            .getAnimations({ subtree: true })
+            .map((animation) => animation.animationName)
+            .filter((name) => name === "spinner-animation" || name === "progress-buffering")
+            .sort();
+          assert.deepEqual(
+            names,
+            animated ? ["progress-buffering", "spinner-animation", "spinner-animation"] : [],
+          );
+          assert.equal(getComputedStyle(progress).willChange, animated ? "transform" : "auto");
+          assert.equal(
+            getComputedStyle(sibling).willChange,
+            motion && !dock.inert ? "transform" : "auto",
+          );
+        };
+        check(true);
+        dock.inert = true;
+        check(false);
+        item.setAttribute("data-pane-layout-inactive", "");
+        dock.inert = false;
+        check(false);
+        item.removeAttribute("data-pane-layout-inactive");
+        check(true);
+        item.inert = true;
+        check(true);
+      } finally {
+        dock.remove();
+        await lumine.packages.deactivatePackage(theme);
+        await lumine.packages.deactivatePackage("one-theme");
+      }
+    });
+
     it(`keeps animated rings inside every spinner size in ${theme}`, async () => {
       await lumine.packages.activatePackage("one-theme");
       await lumine.packages.activatePackage(theme);
