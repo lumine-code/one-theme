@@ -52,6 +52,44 @@ describe("one-theme button focus indication", () => {
   });
 
   for (const mode of ["day", "night"]) {
+    it(`keeps the error hover gradient distinct in ${mode} and clears it on press`, async () => {
+      await lumine.packages.activatePackage("one-theme");
+      await lumine.packages.activatePackage(`one-${mode}-ui`);
+      const fixture = document.createElement("div");
+      fixture.className = `theme-one-${mode}-ui`;
+      fixture.style.cssText =
+        "position:fixed;left:20px;top:40px;width:400px;padding:20px;z-index:100000";
+      const button = document.createElement("button");
+      button.textContent = "Action";
+      const expected = document.createElement("span");
+      fixture.append(button, expected);
+      document.body.appendChild(fixture);
+      try {
+        for (const variant of ["info", "success", "warning", "error"]) {
+          button.className = "btn btn-" + variant;
+          const color = "var(--background-color-" + variant + ")";
+          const [top, bottom] =
+            variant === "error" && mode === "night" ? ["- 3", "- 5"] : ["+ 5", "+ 3"];
+          expected.style.backgroundImage = `linear-gradient(hsl(from ${color} h s calc(l ${top})), hsl(from ${color} h s calc(l ${bottom})))`;
+          await mouse("mouseMove", button);
+          await settle();
+          assert.ok(button.matches(":hover"));
+          const gradient = getComputedStyle(expected).backgroundImage;
+          assert.notEqual(gradient, "none");
+          assert.equal(getComputedStyle(button).backgroundImage, gradient, variant);
+          await mouse("mouseDown", button);
+          try {
+            await settle();
+            assert.equal(getComputedStyle(button).backgroundImage, "none", variant);
+          } finally {
+            await mouse("mouseUp", button);
+          }
+        }
+      } finally {
+        fixture.remove();
+      }
+    });
+
     it(
       `preserves pointer focus and reserves button rings for keyboard navigation in ${mode}`,
       { timeout: 30000 },
